@@ -22,7 +22,7 @@ const ProfilePage = lazy(() => import('./pages/ProfilePage'));
 function PageFallback() {
   return (
     <div className="min-h-[40vh] grid place-items-center">
-      <div className="flex items-center gap-2 text-sm text-[var(--color-fg-muted)]">
+      <div className="flex items-center gap-2 text-sm text-(--color-fg-muted)">
         <span className="h-2 w-2 rounded-full bg-[#6366f1] animate-pulse" />
         Loading…
       </div>

@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
-import { Search, Users2, X } from 'lucide-react';
-import { useUserSearch } from '../../hooks/useUsers';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Loader2, Search, Users2, X } from 'lucide-react';
+import { useInfiniteUserSearch } from '../../hooks/useUsers';
 import { useGroups } from '../../hooks/useGroups';
 import { useDebounce } from '../../utils/useDebounce';
 import { initials } from '../../lib/utils';
@@ -59,8 +59,27 @@ export function UserPicker({
   const [tab, setTab] = useState<Tab>('users');
   const [search, setSearch] = useState('');
   const debounced = useDebounce(search, 250);
-  const search$ = useUserSearch({ q: debounced || undefined, limit: 30 }, tab === 'users');
+  const search$ = useInfiniteUserSearch(
+    { q: debounced || undefined, pageSize: 10 },
+    tab === 'users',
+  );
   const groups$ = useGroups();
+
+  const searchUsers = useMemo(
+    () => (search$.data?.pages ?? []).flatMap((page) => page.items),
+    [search$.data],
+  );
+  const totalMatches = search$.data?.pages?.[0]?.total ?? 0;
+
+  const listRef = useRef<HTMLDivElement | null>(null);
+  const handleScroll = () => {
+    const el = listRef.current;
+    if (!el || tab !== 'users') return;
+    if (!search$.hasNextPage || search$.isFetchingNextPage) return;
+    if (el.scrollHeight - el.scrollTop - el.clientHeight < 64) {
+      search$.fetchNextPage();
+    }
+  };
 
   const selectedUserIds = useMemo(() => new Set(selectedUsers.map((u) => u.id)), [selectedUsers]);
   const selectedGroupNames = useMemo(
@@ -172,71 +191,89 @@ export function UserPicker({
 
       {/* Result list */}
       <div
+        ref={listRef}
+        onScroll={handleScroll}
         className="border border-[var(--color-border)] rounded-lg divide-y divide-[var(--color-border)] overflow-y-auto bg-[var(--color-surface-1)]"
         style={{ maxHeight: listHeight }}
       >
         {tab === 'users' ? (
-          search$.isLoading && !search$.data ? (
+          search$.isLoading && searchUsers.length === 0 ? (
             <div className="p-3 flex flex-col gap-2">
               {Array.from({ length: 4 }).map((_, i) => (
                 <Skeleton key={i} className="h-10" />
               ))}
             </div>
-          ) : (search$.data?.items ?? []).length === 0 ? (
+          ) : searchUsers.length === 0 ? (
             <div className="p-6 text-center text-sm text-[var(--color-fg-muted)]">
               No users match “{debounced || search}”.
             </div>
           ) : (
-            search$.data!.items
-              .filter((u) => !excluded.has(u.id))
-              .map((u) => {
-                const isPicked = selectedUserIds.has(u.id);
-                return (
-                  <button
-                    key={u.id}
-                    type="button"
-                    onClick={() =>
-                      toggleUser({
-                        id: u.id,
-                        full_name: u.full_name || `${u.name ?? ''} ${u.surname ?? ''}`.trim() || u.username,
-                        username: u.username,
-                        email: u.email,
-                        group_name: u.group_name,
-                      })
-                    }
-                    className={
-                      'w-full flex items-center gap-3 px-3 py-2 text-left transition-colors ' +
-                      (isPicked
-                        ? 'bg-[var(--color-accent-soft)]'
-                        : 'hover:bg-[var(--color-surface-2)]')
-                    }
-                  >
-                    <div className="h-8 w-8 shrink-0 rounded-full bg-gradient-to-br from-[#6366f1] to-[#a855f7] grid place-items-center text-[11px] font-semibold text-white">
-                      {initials(u.full_name || u.username)}
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="text-sm text-[var(--color-fg)] truncate">
-                        {u.full_name || u.username}
+            <>
+              {searchUsers
+                .filter((u) => !excluded.has(u.id))
+                .map((u) => {
+                  const isPicked = selectedUserIds.has(u.id);
+                  return (
+                    <button
+                      key={u.id}
+                      type="button"
+                      onClick={() =>
+                        toggleUser({
+                          id: u.id,
+                          full_name:
+                            u.full_name ||
+                            `${u.name ?? ''} ${u.surname ?? ''}`.trim() ||
+                            u.username,
+                          username: u.username,
+                          email: u.email,
+                          group_name: u.group_name,
+                        })
+                      }
+                      className={
+                        'w-full flex items-center gap-3 px-3 py-2 text-left transition-colors ' +
+                        (isPicked
+                          ? 'bg-[var(--color-accent-soft)]'
+                          : 'hover:bg-[var(--color-surface-2)]')
+                      }
+                    >
+                      <div className="h-8 w-8 shrink-0 rounded-full bg-gradient-to-br from-[#6366f1] to-[#a855f7] grid place-items-center text-[11px] font-semibold text-white">
+                        {initials(u.full_name || u.username)}
                       </div>
-                      <div className="text-xs text-[var(--color-fg-subtle)] truncate">
-                        @{u.username}
-                        {u.email ? ` · ${u.email}` : ''}
+                      <div className="min-w-0 flex-1">
+                        <div className="text-sm text-[var(--color-fg)] truncate">
+                          {u.full_name || u.username}
+                        </div>
+                        <div className="text-xs text-[var(--color-fg-subtle)] truncate">
+                          @{u.username}
+                          {u.email ? ` · ${u.email}` : ''}
+                        </div>
                       </div>
-                    </div>
-                    {u.group_name && (
-                      <Badge tone="muted" className="hidden sm:inline-flex">
-                        {u.group_name}
-                      </Badge>
-                    )}
-                    <input
-                      type="checkbox"
-                      readOnly
-                      checked={isPicked}
-                      className="h-4 w-4 accent-[#6366f1] ml-2"
-                    />
-                  </button>
-                );
-              })
+                      {u.group_name && (
+                        <Badge tone="muted" className="hidden sm:inline-flex">
+                          {u.group_name}
+                        </Badge>
+                      )}
+                      <input
+                        type="checkbox"
+                        readOnly
+                        checked={isPicked}
+                        className="h-4 w-4 accent-[#6366f1] ml-2"
+                      />
+                    </button>
+                  );
+                })}
+              {search$.isFetchingNextPage && (
+                <div className="flex items-center justify-center gap-2 py-3 text-xs text-[var(--color-fg-muted)]">
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  Loading more…
+                </div>
+              )}
+              {!search$.hasNextPage && searchUsers.length > 0 && (
+                <div className="py-2 text-center text-[11px] text-[var(--color-fg-subtle)]">
+                  Showing all {totalMatches} result{totalMatches === 1 ? '' : 's'}.
+                </div>
+              )}
+            </>
           )
         ) : groups$.isLoading && !groups$.data ? (
           <div className="p-3 flex flex-col gap-2">

@@ -1,4 +1,9 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 import { api } from '../lib/api';
 import type {
   AdminBulkUserCreate,
@@ -129,6 +134,38 @@ export const useUserSearch = (params: UserSearchParams, enabled = true) =>
     placeholderData: (prev) => prev,
     staleTime: 15_000,
   });
+
+export type InfiniteUserSearchParams = Omit<UserSearchParams, 'offset' | 'limit'> & {
+  pageSize?: number;
+};
+
+/**
+ * Paginated user search for scroll-loaded pickers. Each page fetches
+ * `pageSize` (default 10) users; `fetchNextPage` appends the next batch
+ * while keeping previously loaded items in `data.pages`.
+ */
+export const useInfiniteUserSearch = (
+  params: InfiniteUserSearchParams,
+  enabled = true,
+) => {
+  const { pageSize = 10, ...rest } = params;
+  return useInfiniteQuery({
+    queryKey: ['admin', 'users', 'search', 'infinite', { ...rest, pageSize }],
+    initialPageParam: 0,
+    queryFn: async ({ pageParam }) => {
+      const { data } = await api.get<AdminUserSearchResponse>('/admin/users/search', {
+        params: sanitize({ ...rest, offset: pageParam as number, limit: pageSize }),
+      });
+      return data;
+    },
+    getNextPageParam: (last) => {
+      const loaded = last.offset + last.items.length;
+      return loaded < last.total ? loaded : undefined;
+    },
+    enabled,
+    staleTime: 15_000,
+  });
+};
 
 export const useBulkCreateUsers = () => {
   const qc = useQueryClient();

@@ -143,7 +143,7 @@ export default function UsersPage() {
 
       <Card>
         <div className="flex flex-wrap items-end gap-3 mb-4">
-          <div className="flex-1 min-w-[240px]">
+          <div className="flex-1 min-w-60">
             <SearchInput
               placeholder="Search by name, username, or email"
               value={search}
@@ -153,7 +153,7 @@ export default function UsersPage() {
               }}
             />
           </div>
-          <div className="w-[160px]">
+          <div className="w-40">
             <Select
               value={role}
               onChange={(e) => {
@@ -167,7 +167,7 @@ export default function UsersPage() {
               <option value="SUPERADMIN">SUPERADMIN</option>
             </Select>
           </div>
-          <div className="w-[200px]">
+          <div className="w-50">
             <Select
               value={companyId}
               onChange={(e) => {
@@ -183,7 +183,7 @@ export default function UsersPage() {
               ))}
             </Select>
           </div>
-          <div className="w-[160px]">
+          <div className="w-40">
             <Input
               placeholder="Group"
               value={groupName}
@@ -207,14 +207,14 @@ export default function UsersPage() {
               header: 'User',
               cell: (u) => (
                 <div className="flex items-center gap-3">
-                  <div className="h-9 w-9 rounded-full bg-gradient-to-br from-[#6366f1] to-[#a855f7] grid place-items-center text-[11px] font-semibold text-white">
+                  <div className="h-9 w-9 rounded-full bg-linear-to-br from-[#6366f1] to-[#a855f7] grid place-items-center text-[11px] font-semibold text-white">
                     {initials(`${u.name} ${u.surname}`)}
                   </div>
                   <div className="min-w-0">
-                    <div className="text-sm text-[var(--color-fg)] truncate">
+                    <div className="text-sm text-(--color-fg) truncate">
                       {u.full_name || `${u.name} ${u.surname}`}
                     </div>
-                    <div className="text-xs text-[var(--color-fg-subtle)] truncate">@{u.username}</div>
+                    <div className="text-xs text-(--color-fg-subtle) truncate">@{u.username}</div>
                   </div>
                 </div>
               ),
@@ -222,7 +222,7 @@ export default function UsersPage() {
             {
               key: 'email',
               header: 'Email',
-              cell: (u) => <span className="text-sm text-[var(--color-fg-muted)]">{u.email || '—'}</span>,
+              cell: (u) => <span className="text-sm text-(--color-fg-muted)">{u.email || '—'}</span>,
             },
             {
               key: 'role',
@@ -236,14 +236,14 @@ export default function UsersPage() {
                 u.group_name ? (
                   <Badge tone="muted">{u.group_name}</Badge>
                 ) : (
-                  <span className="text-[var(--color-fg-subtle)]">—</span>
+                  <span className="text-(--color-fg-subtle)">—</span>
                 ),
             },
             {
               key: 'company',
               header: 'Company',
               cell: (u) => (
-                <span className="text-sm text-[var(--color-fg-soft)]">{u.company?.name || '—'}</span>
+                <span className="text-sm text-(--color-fg-soft)">{u.company?.name || '—'}</span>
               ),
             },
             {
@@ -257,7 +257,7 @@ export default function UsersPage() {
                     e.stopPropagation();
                     setDeleteTarget(u);
                   }}
-                  className="text-[var(--color-fg-subtle)] hover:text-[var(--color-danger-fg)] p-1.5 rounded-md hover:bg-[var(--color-danger-soft)]"
+                  className="text-(--color-fg-subtle) hover:text-(--color-danger-fg) p-1.5 rounded-md hover:bg-(--color-danger-soft)"
                   aria-label="Delete"
                 >
                   <Trash2 className="h-4 w-4" />
@@ -314,8 +314,8 @@ export default function UsersPage() {
               onCancel={() => setSelected(null)}
               loading={updateUser.isPending}
             />
-            <div className="border-t border-[var(--color-border)] pt-5">
-              <h3 className="font-display text-sm text-[var(--color-fg)] mb-2">Account actions</h3>
+            <div className="border-t border-(--color-border) pt-5">
+              <h3 className="font-display text-sm text-(--color-fg) mb-2">Account actions</h3>
               <div className="flex flex-wrap gap-2">
                 <Button
                   variant="secondary"
@@ -347,12 +347,12 @@ export default function UsersPage() {
           <div className="space-y-3">
             <p>
               Permanently delete{' '}
-              <span className="text-[var(--color-fg)] font-medium">
+              <span className="text-(--color-fg) font-medium">
                 {deleteTarget?.full_name || deleteTarget?.username}
               </span>
               ? This cannot be undone.
             </p>
-            <label className="flex items-center gap-2 text-xs text-[var(--color-fg-muted)]">
+            <label className="flex items-center gap-2 text-xs text-(--color-fg-muted)">
               <input
                 type="checkbox"
                 checked={forceDelete}
@@ -451,16 +451,16 @@ function BulkImportForm({
         />
       </div>
       <div>
-        <label className="text-xs font-medium text-[var(--color-fg-muted)]">Users (JSON array)</label>
+        <label className="text-xs font-medium text-(--color-fg-muted)">Users (JSON array)</label>
         <textarea
           value={raw}
           onChange={(e) => setRaw(e.target.value)}
           rows={12}
-          className="mt-1.5 w-full bg-[var(--color-surface-1)] border border-[var(--color-border-strong)] rounded-lg p-3 text-xs font-mono text-[var(--color-fg-soft)] focus:outline-none focus:border-[#6366f1]"
+          className="mt-1.5 w-full bg-(--color-surface-1) border border-(--color-border-strong) rounded-lg p-3 text-xs font-mono text-(--color-fg-soft) focus:outline-none focus:border-[#6366f1]"
         />
       </div>
       {error && (
-        <p className="text-xs text-[var(--color-danger-fg)] bg-[var(--color-danger-soft)] border border-[rgba(244,63,94,0.25)] rounded-lg p-2">
+        <p className="text-xs text-(--color-danger-fg) bg-(--color-danger-soft) border border-[rgba(244,63,94,0.25)] rounded-lg p-2">
           {error}
         </p>
       )}
