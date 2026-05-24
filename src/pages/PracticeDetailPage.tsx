@@ -1,26 +1,33 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
-import { ArrowLeft, Mail, Send } from 'lucide-react';
+import {
+  ArrowLeft,
+  CheckCircle2,
+  Send,
+  UserMinus,
+  UserPlus,
+} from 'lucide-react';
 import { Button } from '../components/ui/Button';
 import { Card, CardHeader } from '../components/ui/Card';
 import { Tabs } from '../components/ui/Tabs';
 import { Badge } from '../components/ui/Badge';
 import { Skeleton } from '../components/ui/Skeleton';
 import { Table } from '../components/ui/Table';
-import { Modal } from '../components/ui/Modal';
-import { Input, Textarea } from '../components/ui/Input';
+import { Input } from '../components/ui/Input';
+import { ConfirmDialog } from '../components/ui/ConfirmDialog';
+import { UserPicker, type PickedGroup, type PickedUser } from '../components/ui/UserPicker';
 import {
   usePractice,
   usePracticeAssignments,
   usePracticeQuestions,
-  useSendInvitations,
   useUpdateAssignments,
 } from '../hooks/usePractices';
-import { formatDateTime, formatRelative, clampString } from '../lib/utils';
+import { formatDateTime, formatRelative, clampString, initials } from '../lib/utils';
 import { apiErrorMessage } from '../lib/api';
+import type { PracticeAssignmentOut } from '../types/api';
 
-type Tab = 'overview' | 'questions' | 'assignments';
+type Tab = 'overview' | 'questions' | 'assign';
 
 export default function PracticeDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -28,13 +35,10 @@ export default function PracticeDetailPage() {
   const practice = usePractice(id);
   const [tab, setTab] = useState<Tab>('overview');
   const questions = usePracticeQuestions(tab === 'questions' ? id : undefined);
-  const assignments = usePracticeAssignments(tab === 'assignments' ? id : undefined, {
+  const assignments = usePracticeAssignments(tab === 'assign' ? id : undefined, {
     limit: 50,
   });
   const updateAssignments = useUpdateAssignments();
-  const sendInvitations = useSendInvitations();
-  const [manageOpen, setManageOpen] = useState(false);
-  const [inviteOpen, setInviteOpen] = useState(false);
 
   return (
     <div className="flex flex-col gap-6">
@@ -52,7 +56,7 @@ export default function PracticeDetailPage() {
         {practice.isLoading ? (
           <Skeleton className="h-20" />
         ) : !practice.data ? (
-          <p className="text-[#9ca3af]">Practice not found.</p>
+          <p className="text-[var(--color-fg-muted)]">Practice not found.</p>
         ) : (
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="min-w-0 flex-1">
@@ -68,28 +72,21 @@ export default function PracticeDetailPage() {
                   </Badge>
                 ))}
               </div>
-              <h2 className="font-display text-2xl text-white">{practice.data.title}</h2>
+              <h2 className="font-display text-2xl text-[var(--color-fg)]">{practice.data.title}</h2>
               {practice.data.description && (
-                <p className="text-sm text-[#9ca3af] mt-2 max-w-2xl whitespace-pre-wrap">
+                <p className="text-sm text-[var(--color-fg-muted)] mt-2 max-w-2xl whitespace-pre-wrap">
                   {practice.data.description}
                 </p>
               )}
-              <div className="text-xs text-[#9ca3af] mt-4 flex flex-wrap gap-x-4 gap-y-1">
+              <div className="text-xs text-[var(--color-fg-muted)] mt-4 flex flex-wrap gap-x-4 gap-y-1">
                 <span>Duration: {practice.data.duration_minutes} min</span>
                 <span>Deadline: {formatDateTime(practice.data.deadline)}</span>
                 <span>Created {formatRelative(practice.data.created_at)}</span>
               </div>
             </div>
             <div className="flex flex-wrap gap-2">
-              <Button
-                variant="secondary"
-                onClick={() => setManageOpen(true)}
-                leftIcon={<Mail className="h-4 w-4" />}
-              >
-                Manage assignments
-              </Button>
-              <Button onClick={() => setInviteOpen(true)} leftIcon={<Send className="h-4 w-4" />}>
-                Send invitations
+              <Button onClick={() => setTab('assign')} leftIcon={<UserPlus className="h-4 w-4" />}>
+                Assign people
               </Button>
             </div>
           </div>
@@ -106,7 +103,7 @@ export default function PracticeDetailPage() {
               count: practice.data?.question_count ?? practice.data?.question_ids.length,
             },
             {
-              key: 'assignments',
+              key: 'assign',
               label: 'Assignments',
               count: practice.data?.assignment_count,
             },
@@ -134,13 +131,13 @@ export default function PracticeDetailPage() {
                 {
                   key: 'text',
                   header: 'Question',
-                  cell: (q) => <span className="text-white">{clampString(q.text, 120)}</span>,
+                  cell: (q) => <span className="text-[var(--color-fg)]">{clampString(q.text, 120)}</span>,
                 },
                 {
                   key: 'category',
                   header: 'Category',
                   cell: (q) =>
-                    q.category ? <Badge tone="accent">{q.category}</Badge> : <span className="text-[#6b7280]">—</span>,
+                    q.category ? <Badge tone="accent">{q.category}</Badge> : <span className="text-[var(--color-fg-subtle)]">—</span>,
                 },
                 {
                   key: 'difficulty',
@@ -156,133 +153,38 @@ export default function PracticeDetailPage() {
             />
           )}
 
-          {tab === 'assignments' && (
-            <Table
-              data={assignments.data?.items ?? []}
-              rowKey={(a) => a.assignment_id}
+          {tab === 'assign' && id && (
+            <AssignmentWorkspace
+              practiceId={id}
+              assignments={assignments.data?.items ?? []}
               loading={assignments.isLoading}
-              emptyState="No assignments yet."
-              columns={[
-                {
-                  key: 'user',
-                  header: 'User',
-                  cell: (a) => (
-                    <span className="text-white">
-                      {a.user?.full_name || a.user?.username || a.user_id}
-                    </span>
-                  ),
-                },
-                {
-                  key: 'assigned_at',
-                  header: 'Assigned',
-                  cell: (a) => (
-                    <span className="text-xs text-[#9ca3af]">{formatRelative(a.assigned_at)}</span>
-                  ),
-                },
-                {
-                  key: 'status',
-                  header: 'Status',
-                  cell: (a) =>
-                    a.is_completed ? (
-                      <Badge tone="success">Completed</Badge>
-                    ) : (
-                      <Badge tone="warning">Pending</Badge>
-                    ),
-                },
-                {
-                  key: 'score',
-                  header: 'Score',
-                  cell: (a) =>
-                    typeof a.score === 'number' ? (
-                      <span className="text-white">
-                        {Math.round(a.score <= 1 ? a.score * 100 : a.score)}%
-                      </span>
-                    ) : (
-                      <span className="text-[#6b7280]">—</span>
-                    ),
-                },
-              ]}
+              applying={updateAssignments.isPending}
+              onApply={async (payload) => {
+                try {
+                  const result = await updateAssignments.mutateAsync({ id, data: payload });
+                  toast.success(
+                    `Assigned ${result.added} · removed ${result.removed}` +
+                      (result.invitation_sent ? ` · invites sent ${result.invitation_sent}` : ''),
+                  );
+                } catch (err) {
+                  toast.error(apiErrorMessage(err));
+                  throw err;
+                }
+              }}
             />
           )}
         </div>
       </Card>
-
-      {/* Manage Assignments Modal */}
-      <Modal
-        open={manageOpen}
-        onClose={() => setManageOpen(false)}
-        title="Manage assignments"
-        description="Comma-separated user IDs or group names"
-        size="lg"
-      >
-        <AssignmentForm
-          loading={updateAssignments.isPending}
-          onCancel={() => setManageOpen(false)}
-          onSubmit={async (payload) => {
-            if (!id) return;
-            try {
-              const result = await updateAssignments.mutateAsync({ id, data: payload });
-              toast.success(
-                `Added ${result.added} · removed ${result.removed} · invitations sent ${result.invitation_sent}`,
-              );
-              setManageOpen(false);
-            } catch (err) {
-              toast.error(apiErrorMessage(err));
-            }
-          }}
-        />
-      </Modal>
-
-      {/* Send Invitations Modal */}
-      <Modal
-        open={inviteOpen}
-        onClose={() => setInviteOpen(false)}
-        title="Send invitations"
-        size="md"
-      >
-        <InviteForm
-          loading={sendInvitations.isPending}
-          onCancel={() => setInviteOpen(false)}
-          onSubmit={async (payload) => {
-            if (!id) return;
-            try {
-              const result = await sendInvitations.mutateAsync({ id, data: payload });
-              toast.success(
-                `Targeted ${result.targeted}, sent ${result.sent}, failed ${result.failed}`,
-              );
-              setInviteOpen(false);
-            } catch (err) {
-              toast.error(apiErrorMessage(err));
-            }
-          }}
-        />
-      </Modal>
     </div>
   );
 }
 
-function Stat({ label, value }: { label: string; value: number | string }) {
-  return (
-    <div className="glass rounded-xl p-4">
-      <p className="text-[11px] uppercase tracking-wider text-[#6b7280]">{label}</p>
-      <p className="font-display text-2xl text-white mt-1">{value}</p>
-    </div>
-  );
-}
-
-function csv(input: string) {
-  return input
-    .split(',')
-    .map((s) => s.trim())
-    .filter(Boolean);
-}
-
-function AssignmentForm({
-  onSubmit,
-  onCancel,
-  loading,
-}: {
-  onSubmit: (payload: {
+interface AssignmentWorkspaceProps {
+  practiceId: string;
+  assignments: PracticeAssignmentOut[];
+  loading: boolean;
+  applying: boolean;
+  onApply: (payload: {
     add_user_ids: string[];
     add_groups: string[];
     remove_user_ids: string[];
@@ -290,152 +192,215 @@ function AssignmentForm({
     send_invitation?: boolean;
     invitation_url?: string;
   }) => Promise<void>;
-  onCancel: () => void;
-  loading: boolean;
-}) {
-  const [addUsers, setAddUsers] = useState('');
-  const [addGroups, setAddGroups] = useState('');
-  const [removeUsers, setRemoveUsers] = useState('');
-  const [removeGroups, setRemoveGroups] = useState('');
+}
+
+function AssignmentWorkspace({
+  practiceId: _practiceId,
+  assignments,
+  loading,
+  applying,
+  onApply,
+}: AssignmentWorkspaceProps) {
+  const [pickedUsers, setPickedUsers] = useState<PickedUser[]>([]);
+  const [pickedGroups, setPickedGroups] = useState<PickedGroup[]>([]);
   const [sendInvitation, setSendInvitation] = useState(false);
   const [invitationUrl, setInvitationUrl] = useState('');
+  const [removeTarget, setRemoveTarget] = useState<PracticeAssignmentOut | null>(null);
+
+  const assignedUserIds = useMemo(() => assignments.map((a) => a.user_id), [assignments]);
+
+  const handleAssign = async () => {
+    if (pickedUsers.length === 0 && pickedGroups.length === 0) {
+      toast.error('Pick at least one user or group.');
+      return;
+    }
+    await onApply({
+      add_user_ids: pickedUsers.map((u) => u.id),
+      add_groups: pickedGroups.map((g) => g.group_name),
+      remove_user_ids: [],
+      remove_groups: [],
+      send_invitation: sendInvitation || undefined,
+      invitation_url: sendInvitation && invitationUrl ? invitationUrl : undefined,
+    });
+    setPickedUsers([]);
+    setPickedGroups([]);
+  };
+
+  const handleRemove = async (assignment: PracticeAssignmentOut) => {
+    await onApply({
+      add_user_ids: [],
+      add_groups: [],
+      remove_user_ids: [assignment.user_id],
+      remove_groups: [],
+    });
+  };
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <Textarea
-          label="Add user IDs"
-          rows={2}
-          value={addUsers}
-          onChange={(e) => setAddUsers(e.target.value)}
-          placeholder="uuid, uuid, …"
-        />
-        <Textarea
-          label="Add groups"
-          rows={2}
-          value={addGroups}
-          onChange={(e) => setAddGroups(e.target.value)}
-          placeholder="Cohort-2024, Beta"
-        />
-        <Textarea
-          label="Remove user IDs"
-          rows={2}
-          value={removeUsers}
-          onChange={(e) => setRemoveUsers(e.target.value)}
-        />
-        <Textarea
-          label="Remove groups"
-          rows={2}
-          value={removeGroups}
-          onChange={(e) => setRemoveGroups(e.target.value)}
-        />
+    <div className="flex flex-col gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Pick panel */}
+        <Card>
+          <CardHeader
+            title="Add people"
+            description="Search any user or pick a whole group. They'll receive access immediately."
+          />
+          <div className="mt-3">
+            <UserPicker
+              selectedUsers={pickedUsers}
+              selectedGroups={pickedGroups}
+              onChangeUsers={setPickedUsers}
+              onChangeGroups={setPickedGroups}
+              excludeUserIds={assignedUserIds}
+              listHeight="320px"
+            />
+          </div>
+
+          <div className="mt-4 flex flex-col gap-3 border-t border-[var(--color-border)] pt-4">
+            <label className="flex items-start gap-2 text-sm text-[var(--color-fg)]">
+              <input
+                type="checkbox"
+                className="mt-0.5 h-4 w-4 accent-[#6366f1]"
+                checked={sendInvitation}
+                onChange={(e) => setSendInvitation(e.target.checked)}
+              />
+              <span>
+                Email an invitation when assigning
+                <span className="block text-xs text-[var(--color-fg-muted)]">
+                  Sends each new assignee a link to start the practice.
+                </span>
+              </span>
+            </label>
+            {sendInvitation && (
+              <Input
+                label="Invitation URL"
+                value={invitationUrl}
+                onChange={(e) => setInvitationUrl(e.target.value)}
+                placeholder="https://app.example.com/practice/{id}"
+              />
+            )}
+            <div className="flex justify-end">
+              <Button
+                leftIcon={
+                  sendInvitation ? (
+                    <Send className="h-4 w-4" />
+                  ) : (
+                    <UserPlus className="h-4 w-4" />
+                  )
+                }
+                onClick={handleAssign}
+                loading={applying}
+                disabled={pickedUsers.length === 0 && pickedGroups.length === 0}
+              >
+                {sendInvitation ? 'Assign & invite' : 'Assign'}
+              </Button>
+            </div>
+          </div>
+        </Card>
+
+        {/* Current assignments */}
+        <Card>
+          <CardHeader
+            title={`Current assignments${assignments.length ? ` · ${assignments.length}` : ''}`}
+            description="Everyone currently allowed to take this practice."
+          />
+          <div className="mt-3 max-h-[480px] overflow-y-auto">
+            {loading ? (
+              <div className="flex flex-col gap-2">
+                {Array.from({ length: 4 }).map((_, i) => (
+                  <Skeleton key={i} className="h-12" />
+                ))}
+              </div>
+            ) : assignments.length === 0 ? (
+              <div className="text-sm text-[var(--color-fg-muted)] py-8 text-center">
+                Nobody is assigned yet. Pick users or a group on the left to get started.
+              </div>
+            ) : (
+              <ul className="divide-y divide-[var(--color-border)]">
+                {assignments.map((a) => (
+                  <li
+                    key={a.assignment_id}
+                    className="flex items-center gap-3 py-2"
+                  >
+                    <div className="h-8 w-8 shrink-0 rounded-full bg-gradient-to-br from-[#6366f1] to-[#a855f7] grid place-items-center text-[11px] font-semibold text-white">
+                      {initials(
+                        a.user?.full_name || a.user?.username || a.user_id.slice(0, 2),
+                      )}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="text-sm text-[var(--color-fg)] truncate">
+                        {a.user?.full_name || a.user?.username || a.user_id}
+                      </div>
+                      <div className="text-[11px] text-[var(--color-fg-subtle)]">
+                        Assigned {formatRelative(a.assigned_at)}
+                      </div>
+                    </div>
+                    {a.is_completed ? (
+                      <Badge tone="success">
+                        <CheckCircle2 className="h-3 w-3 mr-1" />
+                        Done
+                      </Badge>
+                    ) : (
+                      <Badge tone="muted">Pending</Badge>
+                    )}
+                    {typeof a.score === 'number' && (
+                      <span className="text-xs text-[var(--color-fg-muted)] tabular-nums w-12 text-right">
+                        {Math.round(a.score <= 1 ? a.score * 100 : a.score)}%
+                      </span>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => setRemoveTarget(a)}
+                      className="text-[var(--color-fg-subtle)] hover:text-[var(--color-danger-fg)] p-1.5 rounded-md hover:bg-[var(--color-danger-soft)]"
+                      aria-label="Remove assignment"
+                      title="Remove assignment"
+                    >
+                      <UserMinus className="h-4 w-4" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </Card>
       </div>
-      <label className="flex items-center gap-2 text-sm text-[#cbd5e1]">
-        <input
-          type="checkbox"
-          className="h-4 w-4 accent-[#6366f1]"
-          checked={sendInvitation}
-          onChange={(e) => setSendInvitation(e.target.checked)}
-        />
-        Send invitation emails on add
-      </label>
-      {sendInvitation && (
-        <Input
-          label="Invitation URL"
-          value={invitationUrl}
-          onChange={(e) => setInvitationUrl(e.target.value)}
-          placeholder="https://app.example.com/practice/{id}"
-        />
-      )}
-      <div className="flex justify-end gap-2 mt-2">
-        <Button variant="secondary" onClick={onCancel} disabled={loading}>
-          Cancel
-        </Button>
-        <Button
-          loading={loading}
-          onClick={() =>
-            onSubmit({
-              add_user_ids: csv(addUsers),
-              add_groups: csv(addGroups),
-              remove_user_ids: csv(removeUsers),
-              remove_groups: csv(removeGroups),
-              send_invitation: sendInvitation || undefined,
-              invitation_url: invitationUrl || undefined,
-            })
+
+      <ConfirmDialog
+        open={Boolean(removeTarget)}
+        title="Remove assignment"
+        description={
+          <p>
+            Remove{' '}
+            <span className="text-[var(--color-fg)] font-medium">
+              {removeTarget?.user?.full_name ||
+                removeTarget?.user?.username ||
+                removeTarget?.user_id}
+            </span>{' '}
+            from this practice? Their in-flight session will be cancelled.
+          </p>
+        }
+        destructive
+        confirmLabel="Remove"
+        loading={applying}
+        onConfirm={async () => {
+          if (!removeTarget) return;
+          try {
+            await handleRemove(removeTarget);
+            setRemoveTarget(null);
+          } catch {
+            /* error toasted upstream */
           }
-        >
-          Apply
-        </Button>
-      </div>
+        }}
+        onCancel={() => setRemoveTarget(null)}
+      />
     </div>
   );
 }
 
-function InviteForm({
-  onSubmit,
-  onCancel,
-  loading,
-}: {
-  onSubmit: (payload: {
-    user_ids?: string[];
-    groups?: string[];
-    message?: string;
-    invitation_url?: string;
-  }) => Promise<void>;
-  onCancel: () => void;
-  loading: boolean;
-}) {
-  const [users, setUsers] = useState('');
-  const [groups, setGroups] = useState('');
-  const [message, setMessage] = useState('');
-  const [url, setUrl] = useState('');
-
+function Stat({ label, value }: { label: string; value: number | string }) {
   return (
-    <div className="flex flex-col gap-4">
-      <Textarea
-        label="User IDs"
-        rows={2}
-        value={users}
-        onChange={(e) => setUsers(e.target.value)}
-        placeholder="uuid, uuid, …"
-      />
-      <Textarea
-        label="Groups"
-        rows={2}
-        value={groups}
-        onChange={(e) => setGroups(e.target.value)}
-      />
-      <Textarea
-        label="Custom message"
-        rows={3}
-        value={message}
-        onChange={(e) => setMessage(e.target.value)}
-      />
-      <Input
-        label="Frontend URL"
-        value={url}
-        onChange={(e) => setUrl(e.target.value)}
-        placeholder="https://app.example.com/practice/{id}"
-      />
-      <div className="flex justify-end gap-2 mt-2">
-        <Button variant="secondary" onClick={onCancel} disabled={loading}>
-          Cancel
-        </Button>
-        <Button
-          leftIcon={<Send className="h-4 w-4" />}
-          loading={loading}
-          onClick={() =>
-            onSubmit({
-              user_ids: csv(users).length > 0 ? csv(users) : undefined,
-              groups: csv(groups).length > 0 ? csv(groups) : undefined,
-              message: message || undefined,
-              invitation_url: url || undefined,
-            })
-          }
-        >
-          Send invitations
-        </Button>
-      </div>
+    <div className="glass rounded-xl p-4">
+      <p className="text-[11px] uppercase tracking-wider text-[var(--color-fg-subtle)]">{label}</p>
+      <p className="font-display text-2xl text-[var(--color-fg)] mt-1">{value}</p>
     </div>
   );
 }

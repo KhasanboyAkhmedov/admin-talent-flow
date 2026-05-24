@@ -135,9 +135,9 @@ export default function CandidatesPage() {
               header: 'Candidate',
               cell: (c) => (
                 <div>
-                  <div className="text-white">{c.full_name}</div>
+                  <div className="text-[var(--color-fg)]">{c.full_name}</div>
                   {c.user?.email && (
-                    <div className="text-xs text-[#6b7280]">{c.user.email}</div>
+                    <div className="text-xs text-[var(--color-fg-subtle)]">{c.user.email}</div>
                   )}
                 </div>
               ),
@@ -146,14 +146,14 @@ export default function CandidatesPage() {
               key: 'vacancy',
               header: 'Vacancy',
               cell: (c) => (
-                <span className="text-[#cbd5e1]">{c.vacancy?.job_name || '—'}</span>
+                <span className="text-[var(--color-fg-soft)]">{c.vacancy?.job_name || '—'}</span>
               ),
             },
             {
               key: 'company',
               header: 'Company',
               cell: (c) => (
-                <span className="text-[#cbd5e1]">{c.company?.name || '—'}</span>
+                <span className="text-[var(--color-fg-soft)]">{c.company?.name || '—'}</span>
               ),
             },
             {
@@ -178,7 +178,7 @@ export default function CandidatesPage() {
                       },
                     )
                   }
-                  className="bg-[#111318] border border-[rgba(255,255,255,0.08)] rounded-md px-2 py-1 text-xs text-white"
+                  className="bg-[var(--color-surface-1)] border border-[var(--color-border-strong)] rounded-md px-2 py-1 text-xs text-[var(--color-fg)]"
                 >
                   {[c.status, ...STATUSES.filter((s) => s !== c.status)].map((s) => (
                     <option key={s} value={s}>
@@ -191,7 +191,7 @@ export default function CandidatesPage() {
             {
               key: 'applied',
               header: 'Applied',
-              cell: (c) => <span className="text-xs text-[#9ca3af]">{formatRelative(c.created_at)}</span>,
+              cell: (c) => <span className="text-xs text-[var(--color-fg-muted)]">{formatRelative(c.created_at)}</span>,
             },
             {
               key: 'actions',
@@ -200,7 +200,7 @@ export default function CandidatesPage() {
               cell: (c) => (
                 <button
                   type="button"
-                  className="text-[#6b7280] hover:text-[#fb7185] p-1.5 rounded-md hover:bg-[var(--color-danger-soft)]"
+                  className="text-[var(--color-fg-subtle)] hover:text-[var(--color-danger-fg)] p-1.5 rounded-md hover:bg-[var(--color-danger-soft)]"
                   onClick={(e) => {
                     e.stopPropagation();
                     setDeleteTarget(c);
@@ -239,7 +239,7 @@ export default function CandidatesPage() {
             </div>
 
             <div>
-              <p className="text-[11px] uppercase tracking-wider text-[#6b7280] mb-1">AI score</p>
+              <p className="text-[11px] uppercase tracking-wider text-[var(--color-fg-subtle)] mb-1">AI score</p>
               <ProgressBar value={selected.ai_score ?? 0} max={100} />
             </div>
 
@@ -248,7 +248,7 @@ export default function CandidatesPage() {
                 href={selected.resume_loc}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-2 text-[#a5b4fc] text-sm hover:underline"
+                className="inline-flex items-center gap-2 text-[var(--color-accent-fg)] text-sm hover:underline"
               >
                 <FileText className="h-4 w-4" /> View resume
               </a>
@@ -267,7 +267,7 @@ export default function CandidatesPage() {
         description={
           <p>
             Permanently delete{' '}
-            <span className="text-white font-medium">{deleteTarget?.full_name}</span>?
+            <span className="text-[var(--color-fg)] font-medium">{deleteTarget?.full_name}</span>?
           </p>
         }
         destructive
@@ -301,10 +301,10 @@ function Section({
   if (!content) return null;
   return (
     <div>
-      <h4 className="text-[11px] uppercase tracking-wider text-[#6b7280] mb-1 flex items-center gap-1.5">
+      <h4 className="text-[11px] uppercase tracking-wider text-[var(--color-fg-subtle)] mb-1 flex items-center gap-1.5">
         {Icon && <Icon className="h-3.5 w-3.5" />} {title}
       </h4>
-      <p className="text-sm text-[#cbd5e1] whitespace-pre-wrap">{content}</p>
+      <p className="text-sm text-[var(--color-fg-soft)] whitespace-pre-wrap">{content}</p>
     </div>
   );
 }

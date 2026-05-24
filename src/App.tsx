@@ -17,11 +17,12 @@ const PracticeDetailPage = lazy(() => import('./pages/PracticeDetailPage'));
 const QuestionsPage = lazy(() => import('./pages/QuestionsPage'));
 const TestSessionsPage = lazy(() => import('./pages/TestSessionsPage'));
 const GroupsPage = lazy(() => import('./pages/GroupsPage'));
+const ProfilePage = lazy(() => import('./pages/ProfilePage'));
 
 function PageFallback() {
   return (
     <div className="min-h-[40vh] grid place-items-center">
-      <div className="flex items-center gap-2 text-sm text-[#9ca3af]">
+      <div className="flex items-center gap-2 text-sm text-[var(--color-fg-muted)]">
         <span className="h-2 w-2 rounded-full bg-[#6366f1] animate-pulse" />
         Loading…
       </div>
@@ -56,6 +57,7 @@ export default function App() {
             <Route path="questions" element={<QuestionsPage />} />
             <Route path="test-sessions" element={<TestSessionsPage />} />
             <Route path="groups" element={<GroupsPage />} />
+            <Route path="profile" element={<ProfilePage />} />
           </Route>
           <Route path="/" element={<Navigate to="/admin/dashboard" replace />} />
           <Route path="*" element={<Navigate to="/admin/dashboard" replace />} />

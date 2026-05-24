@@ -11,13 +11,36 @@ export interface LoginResponse {
 }
 
 export interface UserProfileOut {
+  /**
+   * Newer backends include the user ID so the admin panel can call
+   * `/admin/users/{id}` from the profile page. Older deployments may
+   * omit it — the client falls back to a fan-out search by username.
+   */
+  id?: string;
   name: string;
   surname: string;
   username: string;
   age?: number;
   email?: string;
   role?: Role;
+  /** Legacy alias seen on some older deployments. */
   userRole?: Role;
+  group_name?: string;
+  avatar_url?: string;
+  company_id?: string;
+  company?: CompanyRef;
+}
+
+export interface UserProfileMeUpdate {
+  name?: string;
+  surname?: string;
+  age?: number;
+  email?: string;
+}
+
+export interface UserProfileMePasswordUpdate {
+  current_password: string;
+  new_password: string;
 }
 
 // ---------- Pagination ----------

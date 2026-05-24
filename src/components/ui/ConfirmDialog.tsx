@@ -46,7 +46,7 @@ export function ConfirmDialog({
         </>
       }
     >
-      {description && <p className="text-sm text-[#9ca3af]">{description}</p>}
+      {description && <p className="text-sm text-[var(--color-fg-muted)]">{description}</p>}
     </Modal>
   );
 }

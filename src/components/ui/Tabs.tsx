@@ -18,7 +18,7 @@ export function Tabs({ tabs, active, onChange, className }: TabsProps) {
   return (
     <div
       className={cn(
-        'flex items-center gap-1 border-b border-[rgba(255,255,255,0.06)]',
+        'flex items-center gap-1 border-b border-[var(--color-border)]',
         className,
       )}
     >
@@ -32,8 +32,8 @@ export function Tabs({ tabs, active, onChange, className }: TabsProps) {
             className={cn(
               'relative px-4 py-3 text-sm font-medium transition-colors',
               isActive
-                ? 'text-white'
-                : 'text-[#9ca3af] hover:text-white',
+                ? 'text-[var(--color-fg)]'
+                : 'text-[var(--color-fg-muted)] hover:text-[var(--color-fg)]',
             )}
           >
             <span className="inline-flex items-center gap-2">
@@ -43,8 +43,8 @@ export function Tabs({ tabs, active, onChange, className }: TabsProps) {
                   className={cn(
                     'inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-[10px] font-semibold',
                     isActive
-                      ? 'bg-[var(--color-accent-soft)] text-[#a5b4fc]'
-                      : 'bg-[rgba(255,255,255,0.06)] text-[#9ca3af]',
+                      ? 'bg-[var(--color-accent-soft)] text-[var(--color-accent-fg)]'
+                      : 'bg-[var(--color-surface-3)] text-[var(--color-fg-muted)]',
                   )}
                 >
                   {tab.count}

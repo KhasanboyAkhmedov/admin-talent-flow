@@ -139,7 +139,7 @@ export default function QuestionsPage() {
             {
               key: 'text',
               header: 'Question',
-              cell: (q) => <span className="text-white">{clampString(q.text, 100)}</span>,
+              cell: (q) => <span className="text-[var(--color-fg)]">{clampString(q.text, 100)}</span>,
             },
             {
               key: 'category',
@@ -148,7 +148,7 @@ export default function QuestionsPage() {
                 q.category ? (
                   <Badge tone="accent">{q.category}</Badge>
                 ) : (
-                  <span className="text-[#6b7280]">—</span>
+                  <span className="text-[var(--color-fg-subtle)]">—</span>
                 ),
             },
             {
@@ -171,7 +171,7 @@ export default function QuestionsPage() {
             {
               key: 'points',
               header: 'Points',
-              cell: (q) => <span className="text-white">{q.points}</span>,
+              cell: (q) => <span className="text-[var(--color-fg)]">{q.points}</span>,
             },
             {
               key: 'actions',
@@ -180,7 +180,7 @@ export default function QuestionsPage() {
                 <div className="flex items-center gap-1">
                   <button
                     type="button"
-                    className="text-[#6b7280] hover:text-white p-1.5 rounded-md hover:bg-[rgba(255,255,255,0.04)]"
+                    className="text-[var(--color-fg-subtle)] hover:text-[var(--color-fg)] p-1.5 rounded-md hover:bg-[var(--color-surface-2)]"
                     onClick={() => setEditing(q)}
                     aria-label="Edit"
                   >
@@ -188,7 +188,7 @@ export default function QuestionsPage() {
                   </button>
                   <button
                     type="button"
-                    className="text-[#6b7280] hover:text-[#fb7185] p-1.5 rounded-md hover:bg-[var(--color-danger-soft)]"
+                    className="text-[var(--color-fg-subtle)] hover:text-[var(--color-danger-fg)] p-1.5 rounded-md hover:bg-[var(--color-danger-soft)]"
                     onClick={() => setDeleteTarget(q)}
                     aria-label="Delete"
                   >
@@ -301,8 +301,8 @@ export default function QuestionsPage() {
       {!questions.isLoading && (questions.data?.items?.length ?? 0) === 0 && (
         <Card>
           <div className="text-center py-6">
-            <ListChecks className="h-6 w-6 text-[#6b7280] mx-auto mb-2" />
-            <p className="text-sm text-[#9ca3af]">No questions yet — create your first one.</p>
+            <ListChecks className="h-6 w-6 text-[var(--color-fg-subtle)] mx-auto mb-2" />
+            <p className="text-sm text-[var(--color-fg-muted)]">No questions yet — create your first one.</p>
           </div>
         </Card>
       )}
@@ -341,10 +341,10 @@ function BulkQuestionForm({
         value={raw}
         onChange={(e) => setRaw(e.target.value)}
         rows={14}
-        className="w-full bg-[#111318] border border-[rgba(255,255,255,0.08)] rounded-lg p-3 text-xs font-mono text-[#cbd5e1] focus:outline-none focus:border-[#6366f1]"
+        className="w-full bg-[var(--color-surface-1)] border border-[var(--color-border-strong)] rounded-lg p-3 text-xs font-mono text-[var(--color-fg-soft)] focus:outline-none focus:border-[#6366f1]"
       />
       {error && (
-        <p className="text-xs text-[#fb7185] bg-[var(--color-danger-soft)] border border-[rgba(244,63,94,0.25)] rounded-lg p-2">
+        <p className="text-xs text-[var(--color-danger-fg)] bg-[var(--color-danger-soft)] border border-[rgba(244,63,94,0.25)] rounded-lg p-2">
           {error}
         </p>
       )}

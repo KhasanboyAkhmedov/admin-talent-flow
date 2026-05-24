@@ -22,12 +22,12 @@ export function EmptyState({
         className,
       )}
     >
-      <div className="h-14 w-14 rounded-2xl bg-[rgba(255,255,255,0.03)] border border-[rgba(255,255,255,0.06)] grid place-items-center mb-4">
-        <Icon className="h-6 w-6 text-[#6b7280]" />
+      <div className="h-14 w-14 rounded-2xl bg-[var(--color-surface-2)] border border-[var(--color-border)] grid place-items-center mb-4">
+        <Icon className="h-6 w-6 text-[var(--color-fg-subtle)]" />
       </div>
-      <p className="font-display text-base text-white">{title}</p>
+      <p className="font-display text-base text-[var(--color-fg)]">{title}</p>
       {description && (
-        <p className="text-sm text-[#9ca3af] mt-1 max-w-md">{description}</p>
+        <p className="text-sm text-[var(--color-fg-muted)] mt-1 max-w-md">{description}</p>
       )}
       {action && <div className="mt-4">{action}</div>}
     </div>

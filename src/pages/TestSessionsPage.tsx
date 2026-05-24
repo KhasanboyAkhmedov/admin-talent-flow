@@ -107,7 +107,7 @@ export default function TestSessionsPage() {
               key: 'user',
               header: 'User',
               cell: (s) => (
-                <span className="text-white">
+                <span className="text-[var(--color-fg)]">
                   {s.user?.full_name || s.user?.username || s.user_id}
                 </span>
               ),
@@ -116,7 +116,7 @@ export default function TestSessionsPage() {
               key: 'practice',
               header: 'Practice',
               cell: (s) => (
-                <span className="text-[#cbd5e1]">{s.practice_title || s.practice_id}</span>
+                <span className="text-[var(--color-fg-soft)]">{s.practice_title || s.practice_id}</span>
               ),
             },
             {
@@ -125,7 +125,7 @@ export default function TestSessionsPage() {
               cell: (s) => {
                 const pct = s.score_percentage ?? s.overall_points;
                 return (
-                  <span className="text-white">
+                  <span className="text-[var(--color-fg)]">
                     {Math.round(pct <= 1 ? pct * 100 : pct)}%
                   </span>
                 );
@@ -135,7 +135,7 @@ export default function TestSessionsPage() {
               key: 'started',
               header: 'Started',
               cell: (s) => (
-                <span className="text-xs text-[#9ca3af]">{formatRelative(s.started_time)}</span>
+                <span className="text-xs text-[var(--color-fg-muted)]">{formatRelative(s.started_time)}</span>
               ),
             },
             {
@@ -155,7 +155,7 @@ export default function TestSessionsPage() {
                 typeof s.events_count === 'number' && s.events_count > 0 ? (
                   <Badge tone="danger">{s.events_count} flags</Badge>
                 ) : (
-                  <span className="text-[#6b7280]">—</span>
+                  <span className="text-[var(--color-fg-subtle)]">—</span>
                 ),
             },
             {
@@ -165,7 +165,7 @@ export default function TestSessionsPage() {
               cell: (s) => (
                 <button
                   type="button"
-                  className="text-[#6b7280] hover:text-[#fb7185] p-1.5 rounded-md hover:bg-[var(--color-danger-soft)]"
+                  className="text-[var(--color-fg-subtle)] hover:text-[var(--color-danger-fg)] p-1.5 rounded-md hover:bg-[var(--color-danger-soft)]"
                   onClick={(e) => {
                     e.stopPropagation();
                     setDeleteTarget(s);
@@ -253,7 +253,7 @@ function SessionDetail({ sessionId }: { sessionId: string }) {
         <CardHeader
           title="Answers"
           description="What the user submitted, with correctness and time spent"
-          action={<ListChecks className="h-4 w-4 text-[#6b7280]" />}
+          action={<ListChecks className="h-4 w-4 text-[var(--color-fg-subtle)]" />}
         />
         <Table
           data={answers.data?.items ?? []}
@@ -265,7 +265,7 @@ function SessionDetail({ sessionId }: { sessionId: string }) {
               key: 'q',
               header: 'Question',
               cell: (a) => (
-                <span className="text-white text-xs">{a.question_text || a.question_id}</span>
+                <span className="text-[var(--color-fg)] text-xs">{a.question_text || a.question_id}</span>
               ),
             },
             {
@@ -282,7 +282,7 @@ function SessionDetail({ sessionId }: { sessionId: string }) {
                 ) : a.is_correct === false ? (
                   <Badge tone="danger">Wrong</Badge>
                 ) : (
-                  <span className="text-[#6b7280]">—</span>
+                  <span className="text-[var(--color-fg-subtle)]">—</span>
                 ),
             },
             {
@@ -290,9 +290,9 @@ function SessionDetail({ sessionId }: { sessionId: string }) {
               header: 'Time',
               cell: (a) =>
                 typeof a.time_spent === 'number' ? (
-                  <span className="text-xs text-[#9ca3af]">{a.time_spent}s</span>
+                  <span className="text-xs text-[var(--color-fg-muted)]">{a.time_spent}s</span>
                 ) : (
-                  <span className="text-[#6b7280]">—</span>
+                  <span className="text-[var(--color-fg-subtle)]">—</span>
                 ),
             },
           ]}
@@ -303,12 +303,12 @@ function SessionDetail({ sessionId }: { sessionId: string }) {
         <CardHeader
           title="Anti-cheat events"
           description="System-recorded violations and notices"
-          action={<AlertTriangle className="h-4 w-4 text-[#fb7185]" />}
+          action={<AlertTriangle className="h-4 w-4 text-[var(--color-danger-fg)]" />}
         />
         {events.isLoading ? (
-          <div className="text-[#9ca3af] text-sm">Loading…</div>
+          <div className="text-[var(--color-fg-muted)] text-sm">Loading…</div>
         ) : !events.data || events.data.length === 0 ? (
-          <div className="text-sm text-[#9ca3af] flex items-center gap-2">
+          <div className="text-sm text-[var(--color-fg-muted)] flex items-center gap-2">
             <Activity className="h-4 w-4" /> No events recorded.
           </div>
         ) : (
@@ -321,11 +321,11 @@ function SessionDetail({ sessionId }: { sessionId: string }) {
                     ? 'border-[rgba(244,63,94,0.3)] bg-[var(--color-danger-soft)]'
                     : e.severity === 'warn'
                       ? 'border-[rgba(245,158,11,0.3)] bg-[var(--color-warning-soft)]'
-                      : 'border-[rgba(255,255,255,0.08)]'
+                      : 'border-[var(--color-border-strong)]'
                 }`}
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-sm text-white">{e.event_type}</span>
+                  <span className="text-sm text-[var(--color-fg)]">{e.event_type}</span>
                   <Badge
                     tone={
                       e.severity === 'critical'
@@ -338,7 +338,7 @@ function SessionDetail({ sessionId }: { sessionId: string }) {
                     {e.severity}
                   </Badge>
                 </div>
-                <div className="text-xs text-[#9ca3af] mt-1">
+                <div className="text-xs text-[var(--color-fg-muted)] mt-1">
                   {formatRelative(e.created_at)}
                 </div>
               </li>
@@ -353,8 +353,8 @@ function SessionDetail({ sessionId }: { sessionId: string }) {
 function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div className="glass rounded-xl p-3">
-      <p className="text-[11px] uppercase tracking-wider text-[#6b7280]">{label}</p>
-      <p className="font-display text-base text-white mt-1">{value}</p>
+      <p className="text-[11px] uppercase tracking-wider text-[var(--color-fg-subtle)]">{label}</p>
+      <p className="font-display text-base text-[var(--color-fg)] mt-1">{value}</p>
     </div>
   );
 }

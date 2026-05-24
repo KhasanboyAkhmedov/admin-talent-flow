@@ -86,7 +86,7 @@ export default function DashboardPage() {
             title="Recent activity"
             description="Latest test sessions, assignments, and user actions"
             action={
-              <span className="text-[11px] uppercase tracking-wider text-[#6b7280] flex items-center gap-1.5">
+              <span className="text-[11px] uppercase tracking-wider text-[var(--color-fg-subtle)] flex items-center gap-1.5">
                 <span className="h-2 w-2 rounded-full bg-[#10b981] animate-pulse" />
                 Live
               </span>
@@ -111,34 +111,34 @@ export default function DashboardPage() {
               description="Once students start testing, their progress will appear here."
             />
           ) : (
-            <ul className="flex flex-col divide-y divide-[rgba(255,255,255,0.04)]">
+            <ul className="flex flex-col divide-y divide-[var(--color-border)]">
               {(activity.data?.items ?? []).map((item, idx) => (
                 <li key={item.id ?? idx} className="py-3 flex items-start gap-3">
                   <div className="h-9 w-9 rounded-full bg-[var(--color-accent-soft)] grid place-items-center shrink-0">
-                    <Activity className="h-4 w-4 text-[#a5b4fc]" />
+                    <Activity className="h-4 w-4 text-[var(--color-accent-fg)]" />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm text-white">
+                    <p className="text-sm text-[var(--color-fg)]">
                       <span className="font-medium">
                         {item.user_full_name || item.username || 'A user'}
                       </span>{' '}
-                      <span className="text-[#9ca3af]">
+                      <span className="text-[var(--color-fg-muted)]">
                         {item.message || (item.type ? item.type.replace(/_/g, ' ') : 'event')}
                       </span>
                       {item.practice_title && (
                         <>
                           {' '}
-                          <span className="text-[#9ca3af]">·</span>{' '}
-                          <span className="text-[#a5b4fc]">{item.practice_title}</span>
+                          <span className="text-[var(--color-fg-muted)]">·</span>{' '}
+                          <span className="text-[var(--color-accent-fg)]">{item.practice_title}</span>
                         </>
                       )}
                     </p>
-                    <p className="text-xs text-[#6b7280] mt-0.5">
+                    <p className="text-xs text-[var(--color-fg-subtle)] mt-0.5">
                       {formatRelative(item.timestamp || item.created_at)}
                       {typeof item.score === 'number' && (
                         <>
                           {' · '}
-                          <span className="text-[#34d399]">
+                          <span className="text-[var(--color-success-fg)]">
                             {Math.round(item.score <= 1 ? item.score * 100 : item.score)}%
                           </span>
                         </>
@@ -158,37 +158,37 @@ export default function DashboardPage() {
               <Link
                 key={to}
                 to={to}
-                className="group flex items-center justify-between gap-3 p-3 rounded-lg border border-[rgba(255,255,255,0.06)] hover:border-[rgba(99,102,241,0.4)] hover:bg-[var(--color-accent-soft)]/40 transition-colors"
+                className="group flex items-center justify-between gap-3 p-3 rounded-lg border border-[var(--color-border)] hover:border-[rgba(99,102,241,0.4)] hover:bg-[var(--color-accent-soft)]/40 transition-colors"
               >
                 <span className="flex items-center gap-2.5">
-                  <span className="h-8 w-8 rounded-lg bg-[rgba(255,255,255,0.03)] grid place-items-center text-[#a5b4fc]">
+                  <span className="h-8 w-8 rounded-lg bg-[var(--color-surface-2)] grid place-items-center text-[var(--color-accent-fg)]">
                     <Icon className="h-4 w-4" />
                   </span>
-                  <span className="text-sm text-white">{label}</span>
+                  <span className="text-sm text-[var(--color-fg)]">{label}</span>
                 </span>
-                <ArrowRight className="h-4 w-4 text-[#6b7280] group-hover:text-white transition-colors" />
+                <ArrowRight className="h-4 w-4 text-[var(--color-fg-subtle)] group-hover:text-[var(--color-fg)] transition-colors" />
               </Link>
             ))}
           </div>
 
           <div className="mt-5 p-4 rounded-xl bg-[rgba(99,102,241,0.05)] border border-[rgba(99,102,241,0.18)]">
             <div className="flex items-center gap-2 mb-2">
-              <LayoutDashboard className="h-4 w-4 text-[#a5b4fc]" />
-              <span className="text-xs font-medium text-[#a5b4fc] uppercase tracking-wider">
+              <LayoutDashboard className="h-4 w-4 text-[var(--color-accent-fg)]" />
+              <span className="text-xs font-medium text-[var(--color-accent-fg)] uppercase tracking-wider">
                 System snapshot
               </span>
             </div>
-            <ul className="text-sm text-[#cbd5e1] space-y-1.5">
+            <ul className="text-sm text-[var(--color-fg-soft)] space-y-1.5">
               <li className="flex justify-between">
-                <span className="text-[#9ca3af]">Total questions</span>
+                <span className="text-[var(--color-fg-muted)]">Total questions</span>
                 <span className="font-medium">{formatInteger(data?.total_questions)}</span>
               </li>
               <li className="flex justify-between">
-                <span className="text-[#9ca3af]">Active practices</span>
+                <span className="text-[var(--color-fg-muted)]">Active practices</span>
                 <span className="font-medium">{formatInteger(data?.active_practices)}</span>
               </li>
               <li className="flex justify-between">
-                <span className="text-[#9ca3af]">Active sessions</span>
+                <span className="text-[var(--color-fg-muted)]">Active sessions</span>
                 <span className="font-medium">{formatInteger(data?.active_test_sessions)}</span>
               </li>
             </ul>

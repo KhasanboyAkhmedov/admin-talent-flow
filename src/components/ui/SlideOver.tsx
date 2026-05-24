@@ -49,28 +49,28 @@ export function SlideOver({
       )}
     >
       <div
-        className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+        className="absolute inset-0 bg-[var(--color-overlay)] backdrop-blur-sm"
         onClick={onClose}
       />
       <div
         role="dialog"
         aria-modal="true"
         className={cn(
-          'absolute right-0 top-0 h-full w-full bg-[#0a0b0f] border-l border-[rgba(255,255,255,0.06)] flex flex-col transition-transform duration-300 ease-out',
+          'absolute right-0 top-0 h-full w-full bg-[var(--color-bg)] border-l border-[var(--color-border)] flex flex-col transition-transform duration-300 ease-out',
           widthClasses[width],
           open ? 'translate-x-0' : 'translate-x-full',
         )}
       >
-        <div className="flex items-start justify-between p-5 border-b border-[rgba(255,255,255,0.06)]">
+        <div className="flex items-start justify-between p-5 border-b border-[var(--color-border)]">
           <div>
-            {title && <h2 className="font-display text-lg text-white">{title}</h2>}
+            {title && <h2 className="font-display text-lg text-[var(--color-fg)]">{title}</h2>}
             {description && (
-              <p className="mt-1 text-sm text-[#9ca3af]">{description}</p>
+              <p className="mt-1 text-sm text-[var(--color-fg-muted)]">{description}</p>
             )}
           </div>
           <button
             onClick={onClose}
-            className="text-[#6b7280] hover:text-white p-1 rounded-md hover:bg-[rgba(255,255,255,0.04)]"
+            className="text-[var(--color-fg-subtle)] hover:text-[var(--color-fg)] p-1 rounded-md hover:bg-[var(--color-surface-2)]"
             aria-label="Close"
           >
             <X className="h-5 w-5" />
@@ -78,7 +78,7 @@ export function SlideOver({
         </div>
         <div className="flex-1 overflow-y-auto p-5">{children}</div>
         {footer && (
-          <div className="border-t border-[rgba(255,255,255,0.06)] p-4 flex items-center justify-end gap-2">
+          <div className="border-t border-[var(--color-border)] p-4 flex items-center justify-end gap-2">
             {footer}
           </div>
         )}

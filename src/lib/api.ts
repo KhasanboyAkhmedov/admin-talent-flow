@@ -41,6 +41,22 @@ api.interceptors.response.use(
   },
 );
 
+/**
+ * Resolve a possibly-relative URL returned by the backend (e.g.
+ * `/uploads/user_avatars/.../foo.jpg`) into something the browser can fetch.
+ *
+ * In dev we route through the Vite `/api` proxy so the same authenticated
+ * origin serves uploads. In production we honor `VITE_API_URL`.
+ */
+export const resolveAssetUrl = (raw: string | null | undefined): string | undefined => {
+  if (!raw) return undefined;
+  if (/^https?:\/\//i.test(raw)) return raw;
+  const path = raw.startsWith('/') ? raw : `/${raw}`;
+  const base = resolveBaseURL();
+  if (base === '/api') return `/api${path}`;
+  return `${base.replace(/\/$/, '')}${path}`;
+};
+
 export const getToken = () => localStorage.getItem(TOKEN_KEY);
 
 export const setToken = (token: string) => {

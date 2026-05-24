@@ -16,9 +16,9 @@ export function PageHeader({ eyebrow, title, description, actions }: PageHeaderP
             {eyebrow}
           </p>
         )}
-        <h1 className="font-display text-3xl text-white tracking-tight">{title}</h1>
+        <h1 className="font-display text-3xl text-[var(--color-fg)] tracking-tight">{title}</h1>
         {description && (
-          <p className="mt-1.5 text-sm text-[#9ca3af] max-w-2xl">{description}</p>
+          <p className="mt-1.5 text-sm text-[var(--color-fg-muted)] max-w-2xl">{description}</p>
         )}
       </div>
       {actions && <div className="flex items-center gap-2">{actions}</div>}

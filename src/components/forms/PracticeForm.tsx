@@ -100,18 +100,18 @@ export function PracticeForm({
             <div
               className={`h-7 w-7 rounded-full grid place-items-center text-xs font-medium border ${
                 s <= step
-                  ? 'bg-[var(--color-accent-soft)] border-[#6366f1] text-white'
-                  : 'border-[rgba(255,255,255,0.08)] text-[#6b7280]'
+                  ? 'bg-[var(--color-accent-soft)] border-[#6366f1] text-[var(--color-fg)]'
+                  : 'border-[var(--color-border-strong)] text-[var(--color-fg-subtle)]'
               }`}
             >
               {s}
             </div>
             <span
-              className={`text-sm ${s === step ? 'text-white' : 'text-[#6b7280]'}`}
+              className={`text-sm ${s === step ? 'text-[var(--color-fg)]' : 'text-[var(--color-fg-subtle)]'}`}
             >
               {s === 1 ? 'Details' : s === 2 ? 'Questions' : 'Review'}
             </span>
-            {s < 3 && <ChevronRight className="h-3.5 w-3.5 text-[#374151]" />}
+            {s < 3 && <ChevronRight className="h-3.5 w-3.5 text-[var(--color-fg-subtle)]" />}
           </div>
         ))}
       </div>
@@ -157,7 +157,7 @@ export function PracticeForm({
             value={search}
             onDebouncedChange={setSearch}
           />
-          <div className="max-h-[400px] overflow-y-auto rounded-lg border border-[rgba(255,255,255,0.06)]">
+          <div className="max-h-[400px] overflow-y-auto rounded-lg border border-[var(--color-border)]">
             {questions.isLoading ? (
               <div className="p-3 space-y-2">
                 {Array.from({ length: 4 }).map((_, i) => (
@@ -165,16 +165,16 @@ export function PracticeForm({
                 ))}
               </div>
             ) : (questions.data?.items?.length ?? 0) === 0 ? (
-              <div className="p-6 text-center text-sm text-[#9ca3af]">
+              <div className="p-6 text-center text-sm text-[var(--color-fg-muted)]">
                 <ListChecks className="h-5 w-5 mx-auto mb-1" /> No questions found
               </div>
             ) : (
-              <ul className="divide-y divide-[rgba(255,255,255,0.04)]">
+              <ul className="divide-y divide-[var(--color-border)]">
                 {(questions.data?.items ?? []).map((q) => {
                   const checked = selectedIds.has(q.id);
                   return (
                     <li key={q.id}>
-                      <label className="flex items-start gap-3 p-3 cursor-pointer hover:bg-[rgba(255,255,255,0.02)]">
+                      <label className="flex items-start gap-3 p-3 cursor-pointer hover:bg-[var(--color-surface-2)]">
                         <input
                           type="checkbox"
                           checked={checked}
@@ -182,8 +182,8 @@ export function PracticeForm({
                           className="h-4 w-4 mt-0.5 accent-[#6366f1]"
                         />
                         <div className="flex-1 min-w-0">
-                          <div className="text-sm text-white">{clampString(q.text, 110)}</div>
-                          <div className="text-[11px] text-[#6b7280] mt-1 flex gap-2">
+                          <div className="text-sm text-[var(--color-fg)]">{clampString(q.text, 110)}</div>
+                          <div className="text-[11px] text-[var(--color-fg-subtle)] mt-1 flex gap-2">
                             {q.category && <Badge tone="muted">{q.category}</Badge>}
                             <span>Difficulty {q.difficulty_level.toFixed(2)}</span>
                             <span>{q.points} pts</span>
@@ -196,8 +196,8 @@ export function PracticeForm({
               </ul>
             )}
           </div>
-          <div className="text-xs text-[#9ca3af]">
-            Selected: <span className="text-white">{selectedIds.size}</span> question(s)
+          <div className="text-xs text-[var(--color-fg-muted)]">
+            Selected: <span className="text-[var(--color-fg)]">{selectedIds.size}</span> question(s)
           </div>
           <div className="flex justify-between gap-2 mt-2">
             <Button variant="secondary" type="button" onClick={() => setStep(1)}>
@@ -217,22 +217,22 @@ export function PracticeForm({
       {step === 3 && step1 && (
         <div className="flex flex-col gap-4">
           <div className="glass rounded-xl p-4">
-            <h3 className="font-display text-base text-white mb-3">{step1.title}</h3>
+            <h3 className="font-display text-base text-[var(--color-fg)] mb-3">{step1.title}</h3>
             {step1.description && (
-              <p className="text-sm text-[#9ca3af] mb-3">{step1.description}</p>
+              <p className="text-sm text-[var(--color-fg-muted)] mb-3">{step1.description}</p>
             )}
             <dl className="grid grid-cols-2 gap-3 text-sm">
               <div>
-                <dt className="text-[11px] uppercase tracking-wider text-[#6b7280]">Duration</dt>
-                <dd className="text-white">{step1.duration_minutes} min</dd>
+                <dt className="text-[11px] uppercase tracking-wider text-[var(--color-fg-subtle)]">Duration</dt>
+                <dd className="text-[var(--color-fg)]">{step1.duration_minutes} min</dd>
               </div>
               <div>
-                <dt className="text-[11px] uppercase tracking-wider text-[#6b7280]">Deadline</dt>
-                <dd className="text-white">{step1.deadline}</dd>
+                <dt className="text-[11px] uppercase tracking-wider text-[var(--color-fg-subtle)]">Deadline</dt>
+                <dd className="text-[var(--color-fg)]">{step1.deadline}</dd>
               </div>
               <div className="col-span-2">
-                <dt className="text-[11px] uppercase tracking-wider text-[#6b7280]">Questions</dt>
-                <dd className="text-white">{selectedIds.size} selected</dd>
+                <dt className="text-[11px] uppercase tracking-wider text-[var(--color-fg-subtle)]">Questions</dt>
+                <dd className="text-[var(--color-fg)]">{selectedIds.size} selected</dd>
               </div>
             </dl>
           </div>
