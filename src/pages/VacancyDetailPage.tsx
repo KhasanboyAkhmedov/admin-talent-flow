@@ -71,7 +71,7 @@ export default function VacancyDetailPage() {
         {vacancy.isLoading ? (
           <Skeleton className="h-20" />
         ) : !vacancy.data ? (
-          <p className="text-[#9ca3af]">Vacancy not found.</p>
+          <p className="text-[var(--color-fg-muted)]">Vacancy not found.</p>
         ) : (
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="min-w-0 flex-1">
@@ -82,11 +82,11 @@ export default function VacancyDetailPage() {
                   <Badge tone="muted">{vacancy.data.company.name}</Badge>
                 )}
               </div>
-              <h2 className="font-display text-2xl text-white">{vacancy.data.job_name}</h2>
-              <p className="text-sm text-[#9ca3af] mt-3 max-w-2xl whitespace-pre-wrap">
+              <h2 className="font-display text-2xl text-[var(--color-fg)]">{vacancy.data.job_name}</h2>
+              <p className="text-sm text-[var(--color-fg-muted)] mt-3 max-w-2xl whitespace-pre-wrap">
                 {vacancy.data.job_description}
               </p>
-              <div className="mt-4 text-xs text-[#9ca3af] flex items-center gap-1.5">
+              <div className="mt-4 text-xs text-[var(--color-fg-muted)] flex items-center gap-1.5">
                 <Calendar className="h-3.5 w-3.5" />
                 {formatDate(vacancy.data.start_date)} → {formatDate(vacancy.data.end_date)}
               </div>
@@ -101,11 +101,11 @@ export default function VacancyDetailPage() {
           <div className="space-y-2">
             {Object.entries(breakdown).map(([status, count]) => (
               <div key={status} className="flex items-center gap-3">
-                <span className="w-32 text-sm text-[#cbd5e1]">{status}</span>
+                <span className="w-32 text-sm text-[var(--color-fg-soft)]">{status}</span>
                 <div className="flex-1">
                   <ProgressBar value={count} max={totalCandidates} tone="accent" showLabel={false} />
                 </div>
-                <span className="text-xs text-[#9ca3af] tabular-nums w-12 text-right">{count}</span>
+                <span className="text-xs text-[var(--color-fg-muted)] tabular-nums w-12 text-right">{count}</span>
               </div>
             ))}
           </div>
@@ -126,7 +126,7 @@ export default function VacancyDetailPage() {
             {
               key: 'name',
               header: 'Name',
-              cell: (c) => <span className="text-white">{c.full_name}</span>,
+              cell: (c) => <span className="text-[var(--color-fg)]">{c.full_name}</span>,
             },
             {
               key: 'ai_score',
@@ -137,7 +137,7 @@ export default function VacancyDetailPage() {
             {
               key: 'created',
               header: 'Applied',
-              cell: (c) => <span className="text-xs text-[#9ca3af]">{formatRelative(c.created_at)}</span>,
+              cell: (c) => <span className="text-xs text-[var(--color-fg-muted)]">{formatRelative(c.created_at)}</span>,
             },
             {
               key: 'status',
@@ -155,7 +155,7 @@ export default function VacancyDetailPage() {
                       },
                     )
                   }
-                  className="bg-[#111318] border border-[rgba(255,255,255,0.08)] rounded-md px-2 py-1 text-xs text-white"
+                  className="bg-[var(--color-surface-1)] border border-[var(--color-border-strong)] rounded-md px-2 py-1 text-xs text-[var(--color-fg)]"
                 >
                   {[c.status, ...CANDIDATE_STATUSES.filter((s) => s !== c.status)].map((s) => (
                     <option key={s} value={s}>

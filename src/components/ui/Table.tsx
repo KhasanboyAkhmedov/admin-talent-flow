@@ -35,7 +35,7 @@ export function Table<T>({
     <div className={cn('w-full overflow-x-auto rounded-xl glass', className)}>
       <table className="w-full text-sm">
         <thead>
-          <tr className="text-left text-[11px] uppercase tracking-wider text-[#6b7280] border-b border-[rgba(255,255,255,0.06)]">
+          <tr className="text-left text-[11px] uppercase tracking-wider text-[var(--color-fg-subtle)] border-b border-[var(--color-border)]">
             {columns.map((col) => (
               <th
                 key={col.key}
@@ -50,7 +50,7 @@ export function Table<T>({
         <tbody>
           {loading
             ? Array.from({ length: loadingRows }).map((_, i) => (
-                <tr key={i} className="border-b border-[rgba(255,255,255,0.04)]">
+                <tr key={i} className="border-b border-[var(--color-border)]">
                   {columns.map((col) => (
                     <td key={col.key} className="px-4 py-4">
                       <div className="skeleton h-3 w-3/4" />
@@ -63,7 +63,7 @@ export function Table<T>({
                 <tr>
                   <td
                     colSpan={columns.length}
-                    className="px-4 py-12 text-center text-[#6b7280]"
+                    className="px-4 py-12 text-center text-[var(--color-fg-subtle)]"
                   >
                     {emptyState ?? 'No data'}
                   </td>
@@ -74,8 +74,8 @@ export function Table<T>({
                     key={rowKey(row)}
                     onClick={() => onRowClick?.(row)}
                     className={cn(
-                      'border-b border-[rgba(255,255,255,0.04)] last:border-0 transition-colors',
-                      i % 2 === 0 ? 'bg-transparent' : 'bg-[rgba(255,255,255,0.02)]',
+                      'border-b border-[var(--color-border)] last:border-0 transition-colors',
+                      i % 2 === 0 ? 'bg-transparent' : 'bg-[var(--color-surface-2)]',
                       onRowClick &&
                         'cursor-pointer hover:bg-[rgba(99,102,241,0.06)]',
                     )}
@@ -83,7 +83,7 @@ export function Table<T>({
                     {columns.map((col) => (
                       <td
                         key={col.key}
-                        className={cn('px-4 py-3.5 align-middle text-[#e5e7eb]', col.className)}
+                        className={cn('px-4 py-3.5 align-middle text-[var(--color-fg)]', col.className)}
                       >
                         {col.cell(row)}
                       </td>

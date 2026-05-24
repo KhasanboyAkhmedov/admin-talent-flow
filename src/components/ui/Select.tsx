@@ -13,7 +13,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
     return (
       <div className="flex flex-col gap-1.5">
         {label && (
-          <label htmlFor={selectId} className="text-xs font-medium text-[#9ca3af]">
+          <label htmlFor={selectId} className="text-xs font-medium text-[var(--color-fg-muted)]">
             {label}
           </label>
         )}
@@ -22,18 +22,18 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
             ref={ref}
             id={selectId}
             className={cn(
-              'w-full h-10 appearance-none bg-[#111318] border rounded-lg pl-3 pr-9 text-sm text-white transition-colors',
+              'w-full h-10 appearance-none bg-[var(--color-surface-1)] border rounded-lg pl-3 pr-9 text-sm text-[var(--color-fg)] transition-colors',
               'focus:outline-none focus:border-[#6366f1] focus:ring-2 focus:ring-[#6366f1]/30',
               error
                 ? 'border-[#f43f5e]'
-                : 'border-[rgba(255,255,255,0.08)] hover:border-[rgba(255,255,255,0.16)]',
+                : 'border-[var(--color-border-strong)] hover:border-[var(--color-border-strong)]',
               className,
             )}
             {...props}
           >
             {children}
           </select>
-          <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#6b7280] pointer-events-none" />
+          <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--color-fg-subtle)] pointer-events-none" />
         </div>
         {error && <p className="text-xs text-[#f43f5e]">{error}</p>}
       </div>

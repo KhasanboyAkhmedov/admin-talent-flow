@@ -31,10 +31,10 @@ export class ErrorBoundary extends Component<Props, State> {
         <div className="min-h-[60vh] grid place-items-center px-6">
           <div className="text-center max-w-md">
             <div className="h-14 w-14 mx-auto rounded-2xl bg-[var(--color-danger-soft)] grid place-items-center mb-4">
-              <AlertTriangle className="h-6 w-6 text-[#fb7185]" />
+              <AlertTriangle className="h-6 w-6 text-[var(--color-danger-fg)]" />
             </div>
-            <h2 className="font-display text-xl text-white">Something went wrong</h2>
-            <p className="text-sm text-[#9ca3af] mt-1">
+            <h2 className="font-display text-xl text-[var(--color-fg)]">Something went wrong</h2>
+            <p className="text-sm text-[var(--color-fg-muted)] mt-1">
               {this.state.error.message || 'An unexpected error occurred.'}
             </p>
             <Button

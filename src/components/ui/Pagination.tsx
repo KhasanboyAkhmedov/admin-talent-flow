@@ -15,11 +15,11 @@ export function OffsetPagination({ offset, limit, total, onChange }: OffsetPagin
   const canNext = offset + limit < total;
 
   return (
-    <div className="flex items-center justify-between mt-4 text-xs text-[#9ca3af]">
+    <div className="flex items-center justify-between mt-4 text-xs text-[var(--color-fg-muted)]">
       <div>
-        Showing <span className="text-white font-medium">{start}</span>–
-        <span className="text-white font-medium">{end}</span> of{' '}
-        <span className="text-white font-medium">{total}</span>
+        Showing <span className="text-[var(--color-fg)] font-medium">{start}</span>–
+        <span className="text-[var(--color-fg)] font-medium">{end}</span> of{' '}
+        <span className="text-[var(--color-fg)] font-medium">{total}</span>
       </div>
       <div className="flex items-center gap-2">
         <Button

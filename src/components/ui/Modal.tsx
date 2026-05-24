@@ -47,7 +47,7 @@ export function Modal({
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 fade-in">
       <div
-        className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+        className="absolute inset-0 bg-[var(--color-overlay)] backdrop-blur-sm"
         onClick={onClose}
       />
       <div
@@ -58,16 +58,16 @@ export function Modal({
           sizeClasses[size],
         )}
       >
-        <div className="flex items-start justify-between p-5 border-b border-[rgba(255,255,255,0.06)]">
+        <div className="flex items-start justify-between p-5 border-b border-[var(--color-border)]">
           <div>
-            {title && <h2 className="font-display text-lg text-white">{title}</h2>}
+            {title && <h2 className="font-display text-lg text-[var(--color-fg)]">{title}</h2>}
             {description && (
-              <p className="mt-1 text-sm text-[#9ca3af]">{description}</p>
+              <p className="mt-1 text-sm text-[var(--color-fg-muted)]">{description}</p>
             )}
           </div>
           <button
             onClick={onClose}
-            className="text-[#6b7280] hover:text-white p-1 rounded-md hover:bg-[rgba(255,255,255,0.04)]"
+            className="text-[var(--color-fg-subtle)] hover:text-[var(--color-fg)] p-1 rounded-md hover:bg-[var(--color-surface-2)]"
             aria-label="Close"
           >
             <X className="h-5 w-5" />
@@ -75,7 +75,7 @@ export function Modal({
         </div>
         <div className="p-5 overflow-y-auto">{children}</div>
         {footer && (
-          <div className="border-t border-[rgba(255,255,255,0.06)] p-4 flex items-center justify-end gap-2">
+          <div className="border-t border-[var(--color-border)] p-4 flex items-center justify-end gap-2">
             {footer}
           </div>
         )}

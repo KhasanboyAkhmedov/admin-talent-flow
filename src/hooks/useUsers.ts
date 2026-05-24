@@ -11,6 +11,7 @@ import type {
   AdminUserOut,
   AdminUserPasswordReset,
   AdminUserPasswordResetResult,
+  AdminUserSearchResponse,
   AdminUserUpdate,
   Role,
 } from '../types/api';
@@ -105,6 +106,28 @@ export const useResetUserPassword = () =>
       );
       return res.data;
     },
+  });
+
+export interface UserSearchParams {
+  q?: string;
+  role?: Role | '';
+  group_name?: string;
+  offset?: number;
+  limit?: number;
+}
+
+export const useUserSearch = (params: UserSearchParams, enabled = true) =>
+  useQuery({
+    queryKey: ['admin', 'users', 'search', params],
+    queryFn: async () => {
+      const { data } = await api.get<AdminUserSearchResponse>('/admin/users/search', {
+        params: sanitize(params),
+      });
+      return data;
+    },
+    enabled,
+    placeholderData: (prev) => prev,
+    staleTime: 15_000,
   });
 
 export const useBulkCreateUsers = () => {

@@ -101,9 +101,9 @@ export default function PracticesPage() {
               header: 'Title',
               cell: (p) => (
                 <div>
-                  <div className="text-white">{p.title}</div>
+                  <div className="text-[var(--color-fg)]">{p.title}</div>
                   {p.description && (
-                    <div className="text-xs text-[#6b7280] mt-0.5 truncate max-w-md">
+                    <div className="text-xs text-[var(--color-fg-subtle)] mt-0.5 truncate max-w-md">
                       {p.description}
                     </div>
                   )}
@@ -121,7 +121,7 @@ export default function PracticesPage() {
                     </Badge>
                   ))}
                   {p.tags.length > 3 && (
-                    <span className="text-[11px] text-[#6b7280]">+{p.tags.length - 3}</span>
+                    <span className="text-[11px] text-[var(--color-fg-subtle)]">+{p.tags.length - 3}</span>
                   )}
                 </div>
               ),
@@ -130,24 +130,24 @@ export default function PracticesPage() {
               key: 'questions',
               header: 'Questions',
               cell: (p) => (
-                <span className="text-white">{p.question_count ?? p.question_ids.length}</span>
+                <span className="text-[var(--color-fg)]">{p.question_count ?? p.question_ids.length}</span>
               ),
             },
             {
               key: 'assigned',
               header: 'Assigned',
-              cell: (p) => <span className="text-white">{p.assignment_count ?? 0}</span>,
+              cell: (p) => <span className="text-[var(--color-fg)]">{p.assignment_count ?? 0}</span>,
             },
             {
               key: 'completed',
               header: 'Completed',
-              cell: (p) => <span className="text-white">{p.completed_count ?? 0}</span>,
+              cell: (p) => <span className="text-[var(--color-fg)]">{p.completed_count ?? 0}</span>,
             },
             {
               key: 'deadline',
               header: 'Deadline',
               cell: (p) => (
-                <span className="text-xs text-[#9ca3af]">{formatDateTime(p.deadline)}</span>
+                <span className="text-xs text-[var(--color-fg-muted)]">{formatDateTime(p.deadline)}</span>
               ),
             },
             {
@@ -177,7 +177,7 @@ export default function PracticesPage() {
               cell: (p) => (
                 <button
                   type="button"
-                  className="text-[#6b7280] hover:text-[#fb7185] p-1.5 rounded-md hover:bg-[var(--color-danger-soft)]"
+                  className="text-[var(--color-fg-subtle)] hover:text-[var(--color-danger-fg)] p-1.5 rounded-md hover:bg-[var(--color-danger-soft)]"
                   onClick={(e) => {
                     e.stopPropagation();
                     setDeleteTarget(p);
@@ -228,7 +228,7 @@ export default function PracticesPage() {
         description={
           <p>
             Permanently delete{' '}
-            <span className="text-white font-medium">{deleteTarget?.title}</span>?
+            <span className="text-[var(--color-fg)] font-medium">{deleteTarget?.title}</span>?
           </p>
         }
         destructive
@@ -273,7 +273,7 @@ function ValidToggle({
       }}
       disabled={pending}
       className={`relative inline-flex h-5 w-9 rounded-full transition-colors ${
-        isValid ? 'bg-[#10b981]' : 'bg-[rgba(255,255,255,0.1)]'
+        isValid ? 'bg-[#10b981]' : 'bg-[var(--color-surface-3)]'
       }`}
       aria-label="Toggle valid"
     >

@@ -6,6 +6,70 @@
   --font-display: "Bricolage Grotesque", "DM Sans", ui-sans-serif, system-ui,
     sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* ------------------------------------------------------------------
+ * Theme tokens — values are swapped in/out via the `data-theme`
+ * attribute on <html>. Components reference these via
+ *   bg-[var(--color-bg)] / text-[var(--color-fg-muted)] / etc.
+ *
+ * Two themes are supported: `light` (default) and `dark`. The light
+ * theme is intentionally crisp and high-contrast; the dark theme is
+ * the original Dark Intelligence palette.
+ * ----------------------------------------------------------------- */
+
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+
+  /* Surfaces */
+  --color-bg: #f7f8fa;
+  --color-surface-1: #ffffff;
+  --color-surface-2: #f4f4f6;
+  --color-surface-3: #ebecf0;
+  --color-border: rgba(15, 23, 42, 0.08);
+  --color-border-strong: rgba(15, 23, 42, 0.14);
+  --color-overlay: rgba(15, 23, 42, 0.35);
+
+  /* Text */
+  --color-fg: #0f172a;
+  --color-fg-muted: #475569;
+  --color-fg-subtle: #64748b;
+  --color-fg-soft: #1f2937;
+  --color-fg-on-accent: #ffffff;
+
+  /* Brand */
+  --color-accent: #4f46e5;
+  --color-accent-hover: #4338ca;
+  --color-accent-soft: rgba(79, 70, 229, 0.10);
+  --color-accent-fg: #4338ca;
+  --color-accent-fg-soft: #6366f1;
+
+  /* Semantic */
+  --color-success: #059669;
+  --color-success-soft: rgba(5, 150, 105, 0.12);
+  --color-success-fg: #047857;
+  --color-warning: #d97706;
+  --color-warning-soft: rgba(217, 119, 6, 0.14);
+  --color-warning-fg: #b45309;
+  --color-danger: #e11d48;
+  --color-danger-soft: rgba(225, 29, 72, 0.10);
+  --color-danger-fg: #be123c;
+  --color-info: #0ea5e9;
+  --color-info-soft: rgba(14, 165, 233, 0.12);
+  --color-info-fg: #0369a1;
+
+  /* Background art */
+  --gradient-bg-1: rgba(99, 102, 241, 0.10);
+  --gradient-bg-2: rgba(244, 63, 94, 0.06);
+
+  /* Scrollbar */
+  --scrollbar-thumb: rgba(15, 23, 42, 0.16);
+  --scrollbar-thumb-hover: rgba(15, 23, 42, 0.28);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
 
   /* Surfaces */
   --color-bg: #0a0b0f;
@@ -14,33 +78,46 @@
   --color-surface-3: #232730;
   --color-border: rgba(255, 255, 255, 0.06);
   --color-border-strong: rgba(255, 255, 255, 0.12);
+  --color-overlay: rgba(0, 0, 0, 0.55);
 
   /* Text */
   --color-fg: #f8fafc;
   --color-fg-muted: #9ca3af;
   --color-fg-subtle: #6b7280;
+  --color-fg-soft: #cbd5e1;
+  --color-fg-on-accent: #ffffff;
 
   /* Brand */
   --color-accent: #6366f1;
   --color-accent-hover: #5457e0;
   --color-accent-soft: rgba(99, 102, 241, 0.14);
+  --color-accent-fg: #a5b4fc;
+  --color-accent-fg-soft: #a5b4fc;
 
   /* Semantic */
   --color-success: #10b981;
   --color-success-soft: rgba(16, 185, 129, 0.14);
+  --color-success-fg: #34d399;
   --color-warning: #f59e0b;
   --color-warning-soft: rgba(245, 158, 11, 0.14);
+  --color-warning-fg: #fbbf24;
   --color-danger: #f43f5e;
   --color-danger-soft: rgba(244, 63, 94, 0.14);
+  --color-danger-fg: #fb7185;
   --color-info: #38bdf8;
   --color-info-soft: rgba(56, 189, 248, 0.14);
+  --color-info-fg: #7dd3fc;
+
+  /* Background art */
+  --gradient-bg-1: rgba(99, 102, 241, 0.08);
+  --gradient-bg-2: rgba(244, 63, 94, 0.05);
+
+  /* Scrollbar */
+  --scrollbar-thumb: rgba(255, 255, 255, 0.08);
+  --scrollbar-thumb-hover: rgba(255, 255, 255, 0.16);
 }
 
 @layer base {
-  :root {
-    color-scheme: dark;
-  }
-
   *,
   *::before,
   *::after {
@@ -63,9 +140,10 @@
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
     background-image:
-      radial-gradient(800px 400px at 5% -10%, rgba(99, 102, 241, 0.08), transparent 70%),
-      radial-gradient(700px 400px at 100% 0%, rgba(244, 63, 94, 0.05), transparent 70%);
+      radial-gradient(800px 400px at 5% -10%, var(--gradient-bg-1), transparent 70%),
+      radial-gradient(700px 400px at 100% 0%, var(--gradient-bg-2), transparent 70%);
     background-attachment: fixed;
+    transition: background-color 200ms ease, color 200ms ease;
   }
 
   h1,
@@ -93,11 +171,11 @@
     background: transparent;
   }
   ::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.08);
+    background: var(--scrollbar-thumb);
     border-radius: 8px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: rgba(255, 255, 255, 0.16);
+    background: var(--scrollbar-thumb-hover);
   }
 }
 
@@ -108,6 +186,11 @@
       var(--color-surface-1);
     border: 1px solid var(--color-border);
     backdrop-filter: blur(12px);
+  }
+
+  [data-theme="light"] .glass {
+    background: var(--color-surface-1);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px -8px rgba(15, 23, 42, 0.08);
   }
 
   .glass-hover {
@@ -121,6 +204,10 @@
     box-shadow: 0 10px 40px -10px rgba(99, 102, 241, 0.25);
   }
 
+  [data-theme="light"] .glass-hover:hover {
+    box-shadow: 0 14px 32px -18px rgba(79, 70, 229, 0.32);
+  }
+
   .text-fg-muted {
     color: var(--color-fg-muted);
   }
@@ -132,9 +219,9 @@
   .skeleton {
     background: linear-gradient(
       90deg,
-      rgba(255, 255, 255, 0.04) 0%,
-      rgba(255, 255, 255, 0.08) 50%,
-      rgba(255, 255, 255, 0.04) 100%
+      var(--color-surface-2) 0%,
+      var(--color-surface-3) 50%,
+      var(--color-surface-2) 100%
     );
     background-size: 200% 100%;
     animation: shimmer 1.4s infinite linear;

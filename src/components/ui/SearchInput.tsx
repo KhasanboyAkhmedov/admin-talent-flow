@@ -39,7 +39,7 @@ export function SearchInput({
         local ? (
           <button
             type="button"
-            className="text-[#6b7280] hover:text-white"
+            className="text-[var(--color-fg-subtle)] hover:text-[var(--color-fg)]"
             onClick={() => setLocal('')}
           >
             <X className="h-3.5 w-3.5" />

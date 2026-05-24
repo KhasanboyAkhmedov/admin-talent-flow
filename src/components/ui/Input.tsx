@@ -15,13 +15,13 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
     return (
       <div className="flex flex-col gap-1.5">
         {label && (
-          <label htmlFor={inputId} className="text-xs font-medium text-[#9ca3af]">
+          <label htmlFor={inputId} className="text-xs font-medium text-[var(--color-fg-muted)]">
             {label}
           </label>
         )}
         <div className="relative">
           {leftIcon && (
-            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6b7280] pointer-events-none">
+            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-fg-subtle)] pointer-events-none">
               {leftIcon}
             </span>
           )}
@@ -29,11 +29,11 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             ref={ref}
             id={inputId}
             className={cn(
-              'w-full h-10 bg-[#111318] border rounded-lg px-3 text-sm text-white placeholder-[#6b7280] transition-colors',
+              'w-full h-10 bg-[var(--color-surface-1)] border rounded-lg px-3 text-sm text-[var(--color-fg)] placeholder-[var(--color-fg-subtle)] transition-colors',
               'focus:outline-none focus:border-[#6366f1] focus:ring-2 focus:ring-[#6366f1]/30',
               error
                 ? 'border-[#f43f5e] focus:border-[#f43f5e] focus:ring-[#f43f5e]/30'
-                : 'border-[rgba(255,255,255,0.08)] hover:border-[rgba(255,255,255,0.16)]',
+                : 'border-[var(--color-border-strong)] hover:border-[var(--color-border-strong)]',
               leftIcon && 'pl-9',
               rightIcon && 'pr-9',
               className,
@@ -41,7 +41,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             {...props}
           />
           {rightIcon && (
-            <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[#6b7280]">
+            <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--color-fg-subtle)]">
               {rightIcon}
             </span>
           )}
@@ -49,7 +49,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
         {error ? (
           <p className="text-xs text-[#f43f5e]">{error}</p>
         ) : hint ? (
-          <p className="text-xs text-[#6b7280]">{hint}</p>
+          <p className="text-xs text-[var(--color-fg-subtle)]">{hint}</p>
         ) : null}
       </div>
     );
@@ -69,7 +69,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
     return (
       <div className="flex flex-col gap-1.5">
         {label && (
-          <label htmlFor={inputId} className="text-xs font-medium text-[#9ca3af]">
+          <label htmlFor={inputId} className="text-xs font-medium text-[var(--color-fg-muted)]">
             {label}
           </label>
         )}
@@ -77,11 +77,11 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
           ref={ref}
           id={inputId}
           className={cn(
-            'w-full min-h-24 bg-[#111318] border rounded-lg px-3 py-2 text-sm text-white placeholder-[#6b7280] transition-colors resize-y',
+            'w-full min-h-24 bg-[var(--color-surface-1)] border rounded-lg px-3 py-2 text-sm text-[var(--color-fg)] placeholder-[var(--color-fg-subtle)] transition-colors resize-y',
             'focus:outline-none focus:border-[#6366f1] focus:ring-2 focus:ring-[#6366f1]/30',
             error
               ? 'border-[#f43f5e] focus:border-[#f43f5e] focus:ring-[#f43f5e]/30'
-              : 'border-[rgba(255,255,255,0.08)] hover:border-[rgba(255,255,255,0.16)]',
+              : 'border-[var(--color-border-strong)] hover:border-[var(--color-border-strong)]',
             className,
           )}
           {...props}
@@ -89,7 +89,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
         {error ? (
           <p className="text-xs text-[#f43f5e]">{error}</p>
         ) : hint ? (
-          <p className="text-xs text-[#6b7280]">{hint}</p>
+          <p className="text-xs text-[var(--color-fg-subtle)]">{hint}</p>
         ) : null}
       </div>
     );

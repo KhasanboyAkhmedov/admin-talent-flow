@@ -14,19 +14,19 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const baseClasses =
-  'inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a0b0f] focus-visible:ring-[#6366f1] disabled:opacity-50 disabled:cursor-not-allowed active:translate-y-[1px] whitespace-nowrap';
+  'inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-bg)] focus-visible:ring-[#6366f1] disabled:opacity-50 disabled:cursor-not-allowed active:translate-y-[1px] whitespace-nowrap';
 
 const variantClasses: Record<Variant, string> = {
   primary:
     'bg-[#6366f1] text-white hover:bg-[#5457e0] shadow-[0_0_0_1px_rgba(99,102,241,0.5),0_8px_24px_-8px_rgba(99,102,241,0.6)]',
   secondary:
-    'bg-[#1a1d24] text-white border border-[rgba(255,255,255,0.08)] hover:bg-[#232730] hover:border-[rgba(255,255,255,0.16)]',
+    'bg-[var(--color-surface-2)] text-[var(--color-fg)] border border-[var(--color-border-strong)] hover:bg-[var(--color-surface-3)] hover:border-[var(--color-border-strong)]',
   ghost:
-    'text-[#9ca3af] hover:text-white hover:bg-[rgba(255,255,255,0.04)]',
+    'text-[var(--color-fg-muted)] hover:text-[var(--color-fg)] hover:bg-[var(--color-surface-2)]',
   danger:
     'bg-[#f43f5e] text-white hover:bg-[#e11d48]',
   outline:
-    'border border-[rgba(255,255,255,0.12)] text-white hover:bg-[rgba(255,255,255,0.04)] hover:border-[rgba(255,255,255,0.2)]',
+    'border border-[var(--color-border-strong)] text-[var(--color-fg)] hover:bg-[var(--color-surface-2)] hover:border-[var(--color-border-strong)]',
 };
 
 const sizeClasses: Record<Size, string> = {

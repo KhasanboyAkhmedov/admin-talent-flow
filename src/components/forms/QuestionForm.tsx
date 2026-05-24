@@ -108,7 +108,7 @@ export function QuestionForm({
       </div>
 
       <div className="flex flex-col gap-2">
-        <label className="text-xs font-medium text-[#9ca3af]">Options (mark correct one)</label>
+        <label className="text-xs font-medium text-[var(--color-fg-muted)]">Options (mark correct one)</label>
         {options.map((o, idx) => (
           <div key={o.id} className="flex items-center gap-2">
             <input
@@ -132,7 +132,7 @@ export function QuestionForm({
               <button
                 type="button"
                 onClick={() => removeOption(o.id)}
-                className="text-[#6b7280] hover:text-[#fb7185] p-1.5 rounded-md hover:bg-[var(--color-danger-soft)]"
+                className="text-[var(--color-fg-subtle)] hover:text-[var(--color-danger-fg)] p-1.5 rounded-md hover:bg-[var(--color-danger-soft)]"
                 aria-label="Remove option"
               >
                 <Trash2 className="h-4 w-4" />
@@ -153,7 +153,7 @@ export function QuestionForm({
       </div>
 
       {error && (
-        <p className="text-xs text-[#fb7185] bg-[var(--color-danger-soft)] border border-[rgba(244,63,94,0.25)] rounded-lg p-2">
+        <p className="text-xs text-[var(--color-danger-fg)] bg-[var(--color-danger-soft)] border border-[rgba(244,63,94,0.25)] rounded-lg p-2">
           {error}
         </p>
       )}

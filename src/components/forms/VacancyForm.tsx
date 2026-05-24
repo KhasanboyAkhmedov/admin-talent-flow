@@ -90,7 +90,7 @@ export function VacancyForm({
           {...register('end_date')}
         />
       </div>
-      <label className="flex items-center gap-2 text-sm text-[#cbd5e1]">
+      <label className="flex items-center gap-2 text-sm text-[var(--color-fg-soft)]">
         <input
           type="checkbox"
           className="h-4 w-4 accent-[#6366f1]"

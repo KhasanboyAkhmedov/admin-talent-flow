@@ -7,6 +7,7 @@ import { Eye, EyeOff, Lock, ShieldCheck, User } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '../components/ui/Button';
 import { Input } from '../components/ui/Input';
+import { ThemeToggle } from '../components/ui/ThemeToggle';
 import { isAdminRole, useAuth } from '../contexts/AuthContext';
 import { apiErrorMessage } from '../lib/api';
 
@@ -52,7 +53,10 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen grid place-items-center px-4">
+    <div className="min-h-screen grid place-items-center px-4 relative">
+      <div className="absolute top-4 right-4">
+        <ThemeToggle />
+      </div>
       <div className="w-full max-w-md">
         <div className="flex justify-center mb-6">
           <div className="h-12 w-12 rounded-2xl bg-gradient-to-br from-[#6366f1] to-[#a855f7] grid place-items-center shadow-[0_10px_30px_-10px_rgba(99,102,241,0.6)]">
@@ -63,8 +67,8 @@ export default function LoginPage() {
           <p className="text-[11px] uppercase tracking-[0.18em] text-[#6366f1] font-semibold text-center mb-2">
             Admin Access
           </p>
-          <h1 className="font-display text-2xl text-white text-center">Sign in to TalentFlow</h1>
-          <p className="text-sm text-[#9ca3af] text-center mt-1">
+          <h1 className="font-display text-2xl text-[var(--color-fg)] text-center">Sign in to TalentFlow</h1>
+          <p className="text-sm text-[var(--color-fg-muted)] text-center mt-1">
             Use an ADMIN or SUPERADMIN account.
           </p>
 
@@ -84,7 +88,7 @@ export default function LoginPage() {
               rightIcon={
                 <button
                   type="button"
-                  className="text-[#6b7280] hover:text-white"
+                  className="text-[var(--color-fg-subtle)] hover:text-[var(--color-fg)]"
                   onClick={() => setShowPassword((s) => !s)}
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
                 >
@@ -96,7 +100,7 @@ export default function LoginPage() {
             />
 
             {errors.root?.message && (
-              <div className="rounded-lg bg-[var(--color-danger-soft)] border border-[rgba(244,63,94,0.25)] px-3 py-2 text-sm text-[#fb7185]">
+              <div className="rounded-lg bg-[var(--color-danger-soft)] border border-[color:var(--color-danger)]/30 px-3 py-2 text-sm text-[var(--color-danger-fg)]">
                 {errors.root.message}
               </div>
             )}
@@ -106,7 +110,7 @@ export default function LoginPage() {
             </Button>
           </form>
         </div>
-        <p className="text-center text-[11px] text-[#6b7280] mt-4">
+        <p className="text-center text-[11px] text-[var(--color-fg-subtle)] mt-4">
           Protected admin console · TalentFlow {new Date().getFullYear()}
         </p>
       </div>

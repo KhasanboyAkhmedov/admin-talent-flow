@@ -137,8 +137,8 @@ export default function VacanciesPage() {
               header: 'Vacancy',
               cell: (v) => (
                 <div>
-                  <div className="text-white">{v.job_name}</div>
-                  <div className="text-xs text-[#6b7280] mt-0.5 truncate max-w-md">
+                  <div className="text-[var(--color-fg)]">{v.job_name}</div>
+                  <div className="text-xs text-[var(--color-fg-subtle)] mt-0.5 truncate max-w-md">
                     {v.tag}
                   </div>
                 </div>
@@ -148,7 +148,7 @@ export default function VacanciesPage() {
               key: 'company',
               header: 'Company',
               cell: (v) => (
-                <span className="text-[#cbd5e1]">{v.company?.name || '—'}</span>
+                <span className="text-[var(--color-fg-soft)]">{v.company?.name || '—'}</span>
               ),
             },
             {
@@ -158,14 +158,14 @@ export default function VacanciesPage() {
                 v.status ? (
                   <StatusBadge status={v.status} />
                 ) : (
-                  <span className="text-[#6b7280]">—</span>
+                  <span className="text-[var(--color-fg-subtle)]">—</span>
                 ),
             },
             {
               key: 'window',
               header: 'Hiring window',
               cell: (v) => (
-                <span className="text-xs text-[#9ca3af]">
+                <span className="text-xs text-[var(--color-fg-muted)]">
                   {formatDate(v.start_date)} → {formatDate(v.end_date)}
                 </span>
               ),
@@ -174,7 +174,7 @@ export default function VacanciesPage() {
               key: 'candidates',
               header: 'Candidates',
               cell: (v) => (
-                <span className="text-white">{formatInteger(v.candidate_count)}</span>
+                <span className="text-[var(--color-fg)]">{formatInteger(v.candidate_count)}</span>
               ),
             },
             {
@@ -184,7 +184,7 @@ export default function VacanciesPage() {
               cell: (v) => (
                 <button
                   type="button"
-                  className="text-[#6b7280] hover:text-[#fb7185] p-1.5 rounded-md hover:bg-[var(--color-danger-soft)]"
+                  className="text-[var(--color-fg-subtle)] hover:text-[var(--color-danger-fg)] p-1.5 rounded-md hover:bg-[var(--color-danger-soft)]"
                   onClick={(e) => {
                     e.stopPropagation();
                     setDeleteTarget(v);
@@ -235,7 +235,7 @@ export default function VacanciesPage() {
         description={
           <p>
             Permanently delete{' '}
-            <span className="text-white font-medium">{deleteTarget?.job_name}</span>?
+            <span className="text-[var(--color-fg)] font-medium">{deleteTarget?.job_name}</span>?
           </p>
         }
         destructive

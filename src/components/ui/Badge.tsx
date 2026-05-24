@@ -12,18 +12,18 @@ type Tone =
 
 const toneClasses: Record<Tone, string> = {
   neutral:
-    'bg-[rgba(255,255,255,0.06)] text-[#e5e7eb] border-[rgba(255,255,255,0.08)]',
+    'bg-[var(--color-surface-3)] text-[var(--color-fg)] border-[var(--color-border-strong)]',
   success:
-    'bg-[var(--color-success-soft)] text-[#34d399] border-[rgba(16,185,129,0.25)]',
+    'bg-[var(--color-success-soft)] text-[var(--color-success-fg)] border-[rgba(16,185,129,0.25)]',
   danger:
-    'bg-[var(--color-danger-soft)] text-[#fb7185] border-[rgba(244,63,94,0.25)]',
+    'bg-[var(--color-danger-soft)] text-[var(--color-danger-fg)] border-[rgba(244,63,94,0.25)]',
   warning:
-    'bg-[var(--color-warning-soft)] text-[#fbbf24] border-[rgba(245,158,11,0.25)]',
-  info: 'bg-[var(--color-info-soft)] text-[#38bdf8] border-[rgba(56,189,248,0.25)]',
+    'bg-[var(--color-warning-soft)] text-[var(--color-warning-fg)] border-[rgba(245,158,11,0.25)]',
+  info: 'bg-[var(--color-info-soft)] text-[var(--color-info-fg)] border-[rgba(56,189,248,0.25)]',
   accent:
-    'bg-[var(--color-accent-soft)] text-[#a5b4fc] border-[rgba(99,102,241,0.25)]',
+    'bg-[var(--color-accent-soft)] text-[var(--color-accent-fg)] border-[rgba(99,102,241,0.25)]',
   muted:
-    'bg-transparent text-[#9ca3af] border-[rgba(255,255,255,0.08)]',
+    'bg-transparent text-[var(--color-fg-muted)] border-[var(--color-border-strong)]',
 };
 
 export function Badge({

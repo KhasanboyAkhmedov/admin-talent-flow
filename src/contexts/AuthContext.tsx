@@ -8,15 +8,20 @@ import {
   type ReactNode,
 } from 'react';
 import { api, clearToken, getToken, setToken } from '../lib/api';
-import type { LoginResponse, Role, UserProfileOut } from '../types/api';
+import type { CompanyRef, LoginResponse, Role, UserProfileOut } from '../types/api';
 
 interface AuthUser {
+  id?: string;
   username: string;
   name: string;
   surname: string;
   role: Role;
   email?: string;
   age?: number;
+  group_name?: string;
+  avatar_url?: string;
+  company_id?: string;
+  company?: CompanyRef;
 }
 
 interface AuthContextValue {
@@ -25,6 +30,8 @@ interface AuthContextValue {
   ready: boolean;
   login: (username: string, password: string) => Promise<AuthUser>;
   logout: () => void;
+  refreshUser: () => Promise<AuthUser | null>;
+  setUser: (next: AuthUser | null) => void;
 }
 
 const USER_KEY = 'auth_user';
@@ -38,12 +45,17 @@ const normalizeRole = (raw: UserProfileOut): Role => {
 };
 
 const toAuthUser = (profile: UserProfileOut): AuthUser => ({
+  id: profile.id,
   username: profile.username,
   name: profile.name,
   surname: profile.surname,
   role: normalizeRole(profile),
   email: profile.email,
   age: profile.age,
+  group_name: profile.group_name,
+  avatar_url: profile.avatar_url,
+  company_id: profile.company_id ?? profile.company?.id,
+  company: profile.company,
 });
 
 const readStoredUser = (): AuthUser | null => {
@@ -119,9 +131,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setTokenState(null);
   }, []);
 
+  const refreshUser = useCallback(async () => {
+    if (!token) return null;
+    try {
+      const { data } = await api.get<UserProfileOut>('/users/me');
+      const authUser = toAuthUser(data);
+      setUser(authUser);
+      localStorage.setItem(USER_KEY, JSON.stringify(authUser));
+      return authUser;
+    } catch {
+      return null;
+    }
+  }, [token]);
+
+  const setUserExternal = useCallback((next: AuthUser | null) => {
+    setUser(next);
+    if (next) localStorage.setItem(USER_KEY, JSON.stringify(next));
+    else localStorage.removeItem(USER_KEY);
+  }, []);
+
   const value = useMemo<AuthContextValue>(
-    () => ({ user, token, ready, login, logout }),
-    [user, token, ready, login, logout],
+    () => ({ user, token, ready, login, logout, refreshUser, setUser: setUserExternal }),
+    [user, token, ready, login, logout, refreshUser, setUserExternal],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
