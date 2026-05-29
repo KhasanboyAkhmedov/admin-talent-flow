@@ -5,6 +5,7 @@ import { Input, Textarea } from '../ui/Input';
 import { Select } from '../ui/Select';
 import { Button } from '../ui/Button';
 import { useCompanies } from '../../hooks/useCompanies';
+import { usePractices } from '../../hooks/usePractices';
 import type { AdminVacancyCreate } from '../../types/api';
 
 const schema = z.object({
@@ -14,6 +15,7 @@ const schema = z.object({
   start_date: z.string().min(1, 'Start date is required'),
   end_date: z.string().min(1, 'End date is required'),
   company_id: z.string().optional(),
+  practice_id: z.string().optional(),
   is_available: z.boolean().optional(),
 });
 
@@ -35,6 +37,7 @@ export function VacancyForm({
   submitLabel = 'Save vacancy',
 }: Props) {
   const companies = useCompanies({ limit: 100 });
+  const practices = usePractices({ limit: 100, is_valid: true });
   const {
     register,
     handleSubmit,
@@ -52,6 +55,7 @@ export function VacancyForm({
       start_date: values.start_date,
       end_date: values.end_date,
       company_id: values.company_id || undefined,
+      practice_id: values.practice_id || null,
       is_available: values.is_available,
     }),
   );
@@ -76,6 +80,14 @@ export function VacancyForm({
           ))}
         </Select>
       </div>
+      <Select label="Linked practice test" {...register('practice_id')}>
+        <option value="">— None (HR picks one when confirming) —</option>
+        {(practices.data?.items ?? []).map((p) => (
+          <option key={p.practice_id} value={p.practice_id}>
+            {p.title}
+          </option>
+        ))}
+      </Select>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <Input
           label="Start date *"

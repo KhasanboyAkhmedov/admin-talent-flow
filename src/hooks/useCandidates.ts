@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../lib/api';
+import { CONFIRMED_STATUS } from '../lib/candidateStatus';
 import type {
   AdminCandidateCreate,
   AdminCandidateOut,
@@ -93,6 +94,42 @@ export const useUpdateCandidateStatus = () => {
     },
     onSettled: () => {
       qc.invalidateQueries({ queryKey: ['admin', 'candidates'] });
+    },
+  });
+};
+
+/**
+ * Confirm an applicant: grant them test access by creating a PracticeAssignment
+ * for the chosen practice, then move their status to "Testing". Both steps must
+ * succeed for the candidate to be considered confirmed.
+ */
+export const useConfirmApplicant = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      candidateId,
+      userId,
+      practiceId,
+    }: {
+      candidateId: string;
+      userId: string;
+      practiceId: string;
+    }) => {
+      await api.patch(`/admin/practices/${practiceId}/assignments`, {
+        add_user_ids: [userId],
+        add_groups: [],
+        remove_user_ids: [],
+        remove_groups: [],
+      });
+      const res = await api.patch<AdminCandidateOut>(`/admin/candidates/${candidateId}/status`, {
+        status: CONFIRMED_STATUS,
+      });
+      return res.data;
+    },
+    onSuccess: (_data, variables) => {
+      qc.invalidateQueries({ queryKey: ['admin', 'candidates'] });
+      qc.invalidateQueries({ queryKey: ['admin', 'vacancies'] });
+      qc.invalidateQueries({ queryKey: ['admin', 'practices', 'assignments', variables.practiceId] });
     },
   });
 };

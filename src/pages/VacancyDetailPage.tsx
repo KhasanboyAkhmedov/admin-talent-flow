@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, Calendar, Pencil, Trash2 } from 'lucide-react';
+import { ArrowLeft, Calendar, Check, Pencil, Trash2, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '../components/ui/Button';
 import { Card, CardHeader } from '../components/ui/Card';
@@ -20,8 +20,14 @@ import {
 import { useUpdateCandidateStatus } from '../hooks/useCandidates';
 import { apiErrorMessage } from '../lib/api';
 import { formatDate, formatRelative } from '../lib/utils';
-
-const CANDIDATE_STATUSES = ['Applied', 'Reviewing', 'Interviewing', 'Hired', 'Rejected'];
+import {
+  APPLIED_STATUS,
+  CANDIDATE_STATUSES,
+  REJECTED_STATUS,
+  normalizeCandidateStatus,
+} from '../lib/candidateStatus';
+import { ConfirmApplicantModal } from '../components/candidates/ConfirmApplicantModal';
+import type { AdminCandidateOut } from '../types/api';
 
 export default function VacancyDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -34,6 +40,16 @@ export default function VacancyDetailPage() {
 
   const [editOpen, setEditOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [confirmTarget, setConfirmTarget] = useState<AdminCandidateOut | null>(null);
+
+  const handleReject = (candidate: AdminCandidateOut) =>
+    updateStatus.mutate(
+      { id: candidate.id, status: REJECTED_STATUS },
+      {
+        onSuccess: () => toast.success(`${candidate.full_name} rejected`),
+        onError: (err) => toast.error(apiErrorMessage(err)),
+      },
+    );
 
   const breakdown = vacancy.data?.candidate_status_breakdown ?? {};
   const totalCandidates = Object.values(breakdown).reduce((a, b) => a + b, 0) || 1;
@@ -144,7 +160,7 @@ export default function VacancyDetailPage() {
               header: 'Status',
               cell: (c) => (
                 <select
-                  value={c.status}
+                  value={normalizeCandidateStatus(c.status)}
                   onClick={(e) => e.stopPropagation()}
                   onChange={(e) =>
                     updateStatus.mutate(
@@ -157,13 +173,39 @@ export default function VacancyDetailPage() {
                   }
                   className="bg-[var(--color-surface-1)] border border-[var(--color-border-strong)] rounded-md px-2 py-1 text-xs text-[var(--color-fg)]"
                 >
-                  {[c.status, ...CANDIDATE_STATUSES.filter((s) => s !== c.status)].map((s) => (
+                  {CANDIDATE_STATUSES.map((s) => (
                     <option key={s} value={s}>
                       {s}
                     </option>
                   ))}
                 </select>
               ),
+            },
+            {
+              key: 'review',
+              header: '',
+              headerClassName: 'w-44',
+              cell: (c) =>
+                normalizeCandidateStatus(c.status) === APPLIED_STATUS ? (
+                  <div className="flex items-center justify-end gap-1.5">
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      leftIcon={<Check className="h-3.5 w-3.5" />}
+                      onClick={() => setConfirmTarget(c)}
+                    >
+                      Confirm
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      leftIcon={<X className="h-3.5 w-3.5" />}
+                      onClick={() => handleReject(c)}
+                    >
+                      Reject
+                    </Button>
+                  </div>
+                ) : null,
             },
           ]}
         />
@@ -184,6 +226,7 @@ export default function VacancyDetailPage() {
               start_date: vacancy.data.start_date,
               end_date: vacancy.data.end_date,
               company_id: vacancy.data.company_id,
+              practice_id: vacancy.data.practice_id ?? undefined,
               is_available: vacancy.data.is_available,
             }}
             onSubmit={async (data) => {
@@ -220,6 +263,13 @@ export default function VacancyDetailPage() {
           }
         }}
         onCancel={() => setDeleteOpen(false)}
+      />
+
+      <ConfirmApplicantModal
+        open={Boolean(confirmTarget)}
+        candidate={confirmTarget}
+        vacancyId={id}
+        onClose={() => setConfirmTarget(null)}
       />
     </div>
   );

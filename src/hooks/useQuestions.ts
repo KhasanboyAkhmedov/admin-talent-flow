@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../lib/api';
 import type {
@@ -38,6 +39,23 @@ export const useQuestions = (params: QuestionsListParams = {}) =>
     },
     placeholderData: (prev) => prev,
   });
+
+/**
+ * Distinct question categories, derived client-side from a large page of
+ * questions. The backend filters categories by exact match, so a free-text
+ * box rarely matches — a dropdown of real categories is far more reliable.
+ */
+export const useQuestionCategories = () => {
+  const query = useQuestions({ limit: 200 });
+  const categories = useMemo(() => {
+    const set = new Set<string>();
+    (query.data?.items ?? []).forEach((q) => {
+      if (q.category && q.category.trim()) set.add(q.category.trim());
+    });
+    return Array.from(set).sort((a, b) => a.localeCompare(b));
+  }, [query.data]);
+  return { categories, isLoading: query.isLoading };
+};
 
 export const useQuestion = (id: string | undefined) =>
   useQuery({
