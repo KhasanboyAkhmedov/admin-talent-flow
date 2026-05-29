@@ -51,6 +51,14 @@ export default function VacanciesPage() {
 
   const vacancies = useVacancies(params);
   const companies = useCompanies({ limit: 100 });
+  const filtersActive = Boolean(search || status || companyId || availability !== 'all');
+  const clearFilters = () => {
+    setSearch('');
+    setStatus('');
+    setCompanyId('');
+    setAvailability('all');
+    setOffset(0);
+  };
   const createVacancy = useCreateVacancy();
   const deleteVacancy = useDeleteVacancy();
 
@@ -69,7 +77,7 @@ export default function VacanciesPage() {
 
       <Card>
         <div className="flex flex-wrap items-end gap-3 mb-4">
-          <div className="flex-1 min-w-[240px]">
+          <div className="w-full sm:flex-1 sm:min-w-[240px]">
             <SearchInput
               placeholder="Search vacancies"
               value={search}
@@ -79,7 +87,7 @@ export default function VacanciesPage() {
               }}
             />
           </div>
-          <div className="w-[140px]">
+          <div className="w-full sm:w-[140px]">
             <Select
               value={status}
               onChange={(e) => {
@@ -94,7 +102,7 @@ export default function VacanciesPage() {
               <option value="Closed">Closed</option>
             </Select>
           </div>
-          <div className="w-[200px]">
+          <div className="w-full sm:w-[200px]">
             <Select
               value={companyId}
               onChange={(e) => {
@@ -110,7 +118,7 @@ export default function VacanciesPage() {
               ))}
             </Select>
           </div>
-          <div className="w-[160px]">
+          <div className="w-full sm:w-[160px]">
             <Select
               value={availability}
               onChange={(e) => {
@@ -123,6 +131,11 @@ export default function VacanciesPage() {
               <option value="false">Unavailable</option>
             </Select>
           </div>
+          {filtersActive && (
+            <Button variant="ghost" onClick={clearFilters}>
+              Clear
+            </Button>
+          )}
         </div>
 
         <Table

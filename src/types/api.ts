@@ -274,6 +274,13 @@ export interface AdminVacancyOut {
   candidate_count?: number;
   is_available?: boolean;
   status?: VacancyStatus;
+  /**
+   * Practice linked to this vacancy. Confirming an applicant assigns this
+   * practice as their test. Requires backend support (see MIGRATIONS.sql:
+   * `created_vacancies.practice_id`). Until the backend exposes it, the
+   * Confirm flow prompts HR to pick a practice manually.
+   */
+  practice_id?: string | null;
 }
 
 export interface AdminVacancyDetail extends AdminVacancyOut {
@@ -288,6 +295,7 @@ export interface AdminVacancyCreate {
   end_date: string;
   company_id?: string | null;
   is_available?: boolean;
+  practice_id?: string | null;
 }
 
 export type AdminVacancyUpdate = Partial<AdminVacancyCreate>;

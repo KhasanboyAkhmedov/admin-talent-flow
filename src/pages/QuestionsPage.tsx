@@ -7,7 +7,7 @@ import { Table } from '../components/ui/Table';
 import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
 import { SearchInput } from '../components/ui/SearchInput';
-import { Input } from '../components/ui/Input';
+import { Select } from '../components/ui/Select';
 import { Modal } from '../components/ui/Modal';
 import { ConfirmDialog } from '../components/ui/ConfirmDialog';
 import { OffsetPagination } from '../components/ui/Pagination';
@@ -17,6 +17,7 @@ import {
   useBulkCreateQuestions,
   useCreateQuestion,
   useDeleteQuestion,
+  useQuestionCategories,
   useQuestions,
   useUpdateQuestion,
   type QuestionsListParams,
@@ -26,6 +27,7 @@ import { clampString } from '../lib/utils';
 import type { QuestionOut } from '../types/api';
 
 const PAGE_SIZE = 20;
+const DIFFICULTY_STEPS = [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1];
 
 export default function QuestionsPage() {
   const [search, setSearch] = useState('');
@@ -51,6 +53,15 @@ export default function QuestionsPage() {
   );
 
   const questions = useQuestions(params);
+  const { categories } = useQuestionCategories();
+  const filtersActive = Boolean(search || category || diffMin || diffMax);
+  const clearFilters = () => {
+    setSearch('');
+    setCategory('');
+    setDiffMin('');
+    setDiffMax('');
+    setOffset(0);
+  };
   const createQuestion = useCreateQuestion();
   const updateQuestion = useUpdateQuestion();
   const deleteQuestion = useDeleteQuestion();
@@ -80,7 +91,7 @@ export default function QuestionsPage() {
 
       <Card>
         <div className="flex flex-wrap items-end gap-3 mb-4">
-          <div className="flex-1 min-w-[240px]">
+          <div className="w-full sm:flex-1 sm:min-w-[240px]">
             <SearchInput
               placeholder="Search questions"
               value={search}
@@ -90,44 +101,62 @@ export default function QuestionsPage() {
               }}
             />
           </div>
-          <div className="w-[180px]">
-            <Input
-              placeholder="Category"
+          <div className="w-full sm:w-[180px]">
+            <Select
+              aria-label="Filter by category"
               value={category}
               onChange={(e) => {
                 setCategory(e.target.value);
                 setOffset(0);
               }}
-            />
+            >
+              <option value="">All categories</option>
+              {categories.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+            </Select>
           </div>
-          <div className="w-[120px]">
-            <Input
-              placeholder="Min diff"
-              type="number"
-              step="0.1"
-              min={0}
-              max={1}
+          <div className="w-full sm:w-[120px]">
+            <Select
+              aria-label="Minimum difficulty"
               value={diffMin}
               onChange={(e) => {
                 setDiffMin(e.target.value);
                 setOffset(0);
               }}
-            />
+            >
+              <option value="">Min diff</option>
+              {DIFFICULTY_STEPS.map((v) => (
+                <option key={v} value={v}>
+                  {v.toFixed(1)}
+                </option>
+              ))}
+            </Select>
           </div>
-          <div className="w-[120px]">
-            <Input
-              placeholder="Max diff"
-              type="number"
-              step="0.1"
-              min={0}
-              max={1}
+          <div className="w-full sm:w-[120px]">
+            <Select
+              aria-label="Maximum difficulty"
               value={diffMax}
               onChange={(e) => {
                 setDiffMax(e.target.value);
                 setOffset(0);
               }}
-            />
+            >
+              <option value="">Max diff</option>
+              {DIFFICULTY_STEPS.map((v) => (
+                <option key={v} value={v}>
+                  {v.toFixed(1)}
+                </option>
+              ))}
+            </Select>
           </div>
+          {filtersActive && (
+            <Button variant="ghost" onClick={clearFilters}>
+              Clear
+            </Button>
+          )}
         </div>
 
         <Table

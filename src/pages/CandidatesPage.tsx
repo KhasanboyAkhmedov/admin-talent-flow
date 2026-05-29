@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
-import { FileText, GraduationCap, Trash2 } from 'lucide-react';
+import { Check, FileText, GraduationCap, Trash2, X } from 'lucide-react';
 import { PageHeader } from '../components/ui/PageHeader';
 import { Card } from '../components/ui/Card';
 import { Table } from '../components/ui/Table';
 import { ProgressBar } from '../components/ui/ProgressBar';
-import { Badge } from '../components/ui/Badge';
+import { Badge, StatusBadge } from '../components/ui/Badge';
 import { SearchInput } from '../components/ui/SearchInput';
 import { Select } from '../components/ui/Select';
 import { SlideOver } from '../components/ui/SlideOver';
@@ -21,10 +21,18 @@ import { useCompanies } from '../hooks/useCompanies';
 import { useVacancies } from '../hooks/useVacancies';
 import { apiErrorMessage } from '../lib/api';
 import { formatRelative } from '../lib/utils';
+import {
+  APPLIED_STATUS,
+  CANDIDATE_STATUSES,
+  REJECTED_STATUS,
+  normalizeCandidateStatus,
+} from '../lib/candidateStatus';
+import { ConfirmApplicantModal } from '../components/candidates/ConfirmApplicantModal';
+import { Button } from '../components/ui/Button';
 import type { AdminCandidateOut } from '../types/api';
 
 const PAGE_SIZE = 20;
-const STATUSES = ['Applied', 'Reviewing', 'Interviewing', 'Hired', 'Rejected'];
+const STATUSES = CANDIDATE_STATUSES;
 
 export default function CandidatesPage() {
   const [search, setSearch] = useState('');
@@ -34,6 +42,7 @@ export default function CandidatesPage() {
   const [offset, setOffset] = useState(0);
   const [selected, setSelected] = useState<AdminCandidateOut | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<AdminCandidateOut | null>(null);
+  const [confirmTarget, setConfirmTarget] = useState<AdminCandidateOut | null>(null);
 
   const params = useMemo<CandidatesListParams>(
     () => ({
@@ -53,6 +62,24 @@ export default function CandidatesPage() {
   const updateStatus = useUpdateCandidateStatus();
   const deleteCandidate = useDeleteCandidate();
 
+  const filtersActive = Boolean(search || status || vacancyId || companyId);
+  const clearFilters = () => {
+    setSearch('');
+    setStatus('');
+    setVacancyId('');
+    setCompanyId('');
+    setOffset(0);
+  };
+
+  const handleReject = (candidate: AdminCandidateOut) =>
+    updateStatus.mutate(
+      { id: candidate.id, status: REJECTED_STATUS },
+      {
+        onSuccess: () => toast.success(`${candidate.full_name} rejected`),
+        onError: (err) => toast.error(apiErrorMessage(err)),
+      },
+    );
+
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
@@ -63,7 +90,7 @@ export default function CandidatesPage() {
 
       <Card>
         <div className="flex flex-wrap items-end gap-3 mb-4">
-          <div className="flex-1 min-w-[240px]">
+          <div className="w-full sm:flex-1 sm:min-w-[240px]">
             <SearchInput
               placeholder="Search by name"
               value={search}
@@ -73,7 +100,7 @@ export default function CandidatesPage() {
               }}
             />
           </div>
-          <div className="w-[160px]">
+          <div className="w-full sm:w-[160px]">
             <Select
               value={status}
               onChange={(e) => {
@@ -89,7 +116,7 @@ export default function CandidatesPage() {
               ))}
             </Select>
           </div>
-          <div className="w-[200px]">
+          <div className="w-full sm:w-[200px]">
             <Select
               value={vacancyId}
               onChange={(e) => {
@@ -105,7 +132,7 @@ export default function CandidatesPage() {
               ))}
             </Select>
           </div>
-          <div className="w-[200px]">
+          <div className="w-full sm:w-[200px]">
             <Select
               value={companyId}
               onChange={(e) => {
@@ -121,6 +148,11 @@ export default function CandidatesPage() {
               ))}
             </Select>
           </div>
+          {filtersActive && (
+            <Button variant="ghost" onClick={clearFilters}>
+              Clear
+            </Button>
+          )}
         </div>
 
         <Table
@@ -167,7 +199,7 @@ export default function CandidatesPage() {
               header: 'Status',
               cell: (c) => (
                 <select
-                  value={c.status}
+                  value={normalizeCandidateStatus(c.status)}
                   onClick={(e) => e.stopPropagation()}
                   onChange={(e) =>
                     updateStatus.mutate(
@@ -180,7 +212,7 @@ export default function CandidatesPage() {
                   }
                   className="bg-[var(--color-surface-1)] border border-[var(--color-border-strong)] rounded-md px-2 py-1 text-xs text-[var(--color-fg)]"
                 >
-                  {[c.status, ...STATUSES.filter((s) => s !== c.status)].map((s) => (
+                  {STATUSES.map((s) => (
                     <option key={s} value={s}>
                       {s}
                     </option>
@@ -196,19 +228,47 @@ export default function CandidatesPage() {
             {
               key: 'actions',
               header: '',
-              headerClassName: 'w-12',
+              headerClassName: 'w-44',
               cell: (c) => (
-                <button
-                  type="button"
-                  className="text-[var(--color-fg-subtle)] hover:text-[var(--color-danger-fg)] p-1.5 rounded-md hover:bg-[var(--color-danger-soft)]"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setDeleteTarget(c);
-                  }}
-                  aria-label="Delete"
-                >
-                  <Trash2 className="h-4 w-4" />
-                </button>
+                <div className="flex items-center justify-end gap-1.5">
+                  {normalizeCandidateStatus(c.status) === APPLIED_STATUS && (
+                    <>
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        leftIcon={<Check className="h-3.5 w-3.5" />}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setConfirmTarget(c);
+                        }}
+                      >
+                        Confirm
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        leftIcon={<X className="h-3.5 w-3.5" />}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleReject(c);
+                        }}
+                      >
+                        Reject
+                      </Button>
+                    </>
+                  )}
+                  <button
+                    type="button"
+                    className="text-[var(--color-fg-subtle)] hover:text-[var(--color-danger-fg)] p-1.5 rounded-md hover:bg-[var(--color-danger-soft)]"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setDeleteTarget(c);
+                    }}
+                    aria-label="Delete"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                </div>
               ),
             },
           ]}
@@ -234,9 +294,33 @@ export default function CandidatesPage() {
         {selected && (
           <div className="flex flex-col gap-5">
             <div className="flex flex-wrap items-center gap-2">
-              <Badge tone="accent">{selected.status}</Badge>
+              <StatusBadge status={normalizeCandidateStatus(selected.status)} />
               {selected.user?.email && <Badge tone="muted">{selected.user.email}</Badge>}
             </div>
+
+            {normalizeCandidateStatus(selected.status) === APPLIED_STATUS && (
+              <div className="flex gap-2">
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  leftIcon={<Check className="h-3.5 w-3.5" />}
+                  onClick={() => setConfirmTarget(selected)}
+                >
+                  Confirm
+                </Button>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  leftIcon={<X className="h-3.5 w-3.5" />}
+                  onClick={() => {
+                    handleReject(selected);
+                    setSelected(null);
+                  }}
+                >
+                  Reject
+                </Button>
+              </div>
+            )}
 
             <div>
               <p className="text-[11px] uppercase tracking-wider text-[var(--color-fg-subtle)] mb-1">AI score</p>
@@ -284,6 +368,14 @@ export default function CandidatesPage() {
           }
         }}
         onCancel={() => setDeleteTarget(null)}
+      />
+
+      <ConfirmApplicantModal
+        open={Boolean(confirmTarget)}
+        candidate={confirmTarget}
+        vacancyId={confirmTarget?.vacancy_id}
+        onClose={() => setConfirmTarget(null)}
+        onConfirmed={() => setSelected(null)}
       />
     </div>
   );

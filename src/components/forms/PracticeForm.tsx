@@ -6,11 +6,14 @@ import { ChevronRight, ListChecks } from 'lucide-react';
 import { Input, Textarea } from '../ui/Input';
 import { Button } from '../ui/Button';
 import { Badge } from '../ui/Badge';
+import { Select } from '../ui/Select';
 import { SearchInput } from '../ui/SearchInput';
 import { Skeleton } from '../ui/Skeleton';
-import { useQuestions } from '../../hooks/useQuestions';
+import { useQuestionCategories, useQuestions } from '../../hooks/useQuestions';
 import { clampString } from '../../lib/utils';
 import type { PracticeCreate } from '../../types/api';
+
+const DIFFICULTY_STEPS = [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1];
 
 const schema = z.object({
   title: z.string().trim().min(1, 'Title is required'),
@@ -46,7 +49,24 @@ export function PracticeForm({
     new Set(defaultValues?.question_ids ?? []),
   );
   const [search, setSearch] = useState('');
-  const questions = useQuestions({ search: search || undefined, limit: 50 });
+  const [category, setCategory] = useState('');
+  const [diffMin, setDiffMin] = useState('');
+  const [diffMax, setDiffMax] = useState('');
+  const { categories } = useQuestionCategories();
+  const questions = useQuestions({
+    search: search || undefined,
+    category: category || undefined,
+    difficulty_min: diffMin ? Number(diffMin) : undefined,
+    difficulty_max: diffMax ? Number(diffMax) : undefined,
+    limit: 50,
+  });
+  const filtersActive = Boolean(search || category || diffMin || diffMax);
+  const clearFilters = () => {
+    setSearch('');
+    setCategory('');
+    setDiffMin('');
+    setDiffMax('');
+  };
 
   const {
     register,
@@ -152,11 +172,68 @@ export function PracticeForm({
 
       {step === 2 && (
         <div className="flex flex-col gap-4">
-          <SearchInput
-            placeholder="Search questions"
-            value={search}
-            onDebouncedChange={setSearch}
-          />
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+            <div className="flex-1 min-w-0">
+              <SearchInput
+                placeholder="Search questions"
+                value={search}
+                onDebouncedChange={setSearch}
+              />
+            </div>
+            <div className="sm:w-44">
+              <Select
+                aria-label="Filter by category"
+                value={category}
+                onChange={(e) => setCategory(e.target.value)}
+              >
+                <option value="">All categories</option>
+                {categories.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </Select>
+            </div>
+            <div className="flex gap-3">
+              <div className="flex-1 sm:w-28">
+                <Select
+                  aria-label="Minimum difficulty"
+                  value={diffMin}
+                  onChange={(e) => setDiffMin(e.target.value)}
+                >
+                  <option value="">Min diff</option>
+                  {DIFFICULTY_STEPS.map((v) => (
+                    <option key={v} value={v}>
+                      {v.toFixed(1)}
+                    </option>
+                  ))}
+                </Select>
+              </div>
+              <div className="flex-1 sm:w-28">
+                <Select
+                  aria-label="Maximum difficulty"
+                  value={diffMax}
+                  onChange={(e) => setDiffMax(e.target.value)}
+                >
+                  <option value="">Max diff</option>
+                  {DIFFICULTY_STEPS.map((v) => (
+                    <option key={v} value={v}>
+                      {v.toFixed(1)}
+                    </option>
+                  ))}
+                </Select>
+              </div>
+            </div>
+          </div>
+          {filtersActive && (
+            <button
+              type="button"
+              onClick={clearFilters}
+              className="self-start text-xs text-[var(--color-fg-muted)] hover:text-[var(--color-fg)] underline"
+            >
+              Clear filters
+            </button>
+          )}
           <div className="max-h-[400px] overflow-y-auto rounded-lg border border-[var(--color-border)]">
             {questions.isLoading ? (
               <div className="p-3 space-y-2">

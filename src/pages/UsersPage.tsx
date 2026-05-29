@@ -24,6 +24,7 @@ import {
   type UsersListParams,
 } from '../hooks/useUsers';
 import { useCompanies } from '../hooks/useCompanies';
+import { useGroups } from '../hooks/useGroups';
 import type { AdminBulkUserCreate, AdminUserOut, Role } from '../types/api';
 import { apiErrorMessage } from '../lib/api';
 import { initials } from '../lib/utils';
@@ -56,6 +57,15 @@ export default function UsersPage() {
 
   const users = useUsers(params);
   const companies = useCompanies({ limit: 100 });
+  const groups = useGroups();
+  const filtersActive = Boolean(search || role || companyId || groupName);
+  const clearFilters = () => {
+    setSearch('');
+    setRole('');
+    setCompanyId('');
+    setGroupName('');
+    setOffset(0);
+  };
   const createUser = useCreateUser();
   const updateUser = useUpdateUser();
   const deleteUser = useDeleteUser();
@@ -153,7 +163,7 @@ export default function UsersPage() {
               }}
             />
           </div>
-          <div className="w-40">
+          <div className="w-full sm:w-40">
             <Select
               value={role}
               onChange={(e) => {
@@ -167,7 +177,7 @@ export default function UsersPage() {
               <option value="SUPERADMIN">SUPERADMIN</option>
             </Select>
           </div>
-          <div className="w-50">
+          <div className="w-full sm:w-50">
             <Select
               value={companyId}
               onChange={(e) => {
@@ -183,16 +193,28 @@ export default function UsersPage() {
               ))}
             </Select>
           </div>
-          <div className="w-40">
-            <Input
-              placeholder="Group"
+          <div className="w-full sm:w-40">
+            <Select
+              aria-label="Filter by group"
               value={groupName}
               onChange={(e) => {
                 setGroupName(e.target.value);
                 setOffset(0);
               }}
-            />
+            >
+              <option value="">All groups</option>
+              {(groups.data?.items ?? []).map((g) => (
+                <option key={g.group_name} value={g.group_name}>
+                  {g.group_name} ({g.user_count})
+                </option>
+              ))}
+            </Select>
           </div>
+          {filtersActive && (
+            <Button variant="ghost" onClick={clearFilters}>
+              Clear
+            </Button>
+          )}
         </div>
 
         <Table
